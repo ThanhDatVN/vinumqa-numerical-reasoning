@@ -1,5 +1,8 @@
 # Suy luận số học trên báo cáo tài chính tiếng Việt
 
+[![tests](https://github.com/ThanhDatVN/vinumqa-numerical-reasoning/actions/workflows/tests.yml/badge.svg)](https://github.com/ThanhDatVN/vinumqa-numerical-reasoning/actions/workflows/tests.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Nghiên cứu thực nghiệm về các kỹ thuật nâng độ chính xác của mô hình ngôn ngữ 8B trên
 bài toán hỏi–đáp số học có bảng biểu. Mô hình sinh ra một **chương trình DSL** thay vì
 trả lời trực tiếp; chương trình được thực thi bằng máy để lấy đáp án.
