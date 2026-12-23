@@ -19,7 +19,7 @@ chính xác báo cáo phụ thuộc trực tiếp vào việc mọi nấc chấm
 | `sft` | dựng dữ liệu SFT bằng rejection sampling + cấu hình LoRA/TrainingArguments |
 | `stats` | McNemar chính xác theo cặp + khoảng tin cậy bootstrap |
 | `io_utils` | đọc/ghi kết quả từng nấc |
-| `stages` | mã cấu hình chuẩn tiếng Anh và bộ tìm file dùng tên lịch sử |
+| `stages` | mã cấu hình chuẩn, đọc tên lịch sử cho dự đoán, playbook và checkpoint ACE |
 | `ace/` | `clusters`, `playbook` (Embedder/Retriever/QualityGate/Curator), `reflector`, `trainer` |
 
 ## Nguyên tắc thiết kế

@@ -19,7 +19,7 @@ accuracies remain comparable.
 | `sft` | Rejection-sampling data and LoRA/TrainingArguments configuration |
 | `stats` | Exact paired McNemar tests and bootstrap confidence intervals |
 | `io_utils` | Read and write per-configuration results |
-| `stages` | Canonical English configuration IDs and legacy-file lookup |
+| `stages` | Canonical configuration IDs and legacy lookup for predictions, ACE playbooks and checkpoints |
 | `ace/` | Error clusters, playbooks, retrieval, quality gates, reflection and training |
 
 ## Design principles

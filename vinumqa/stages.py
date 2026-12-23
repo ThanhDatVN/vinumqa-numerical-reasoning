@@ -17,7 +17,10 @@ STAGE_ALIASES = {
     "10_bo_chon": "10_candidate_selection",
 }
 
-__all__ = ["STAGE_ALIASES", "canonical_stage_name", "resolve_stage_path"]
+ACE_TAG_ALIASES = {"ace_base": "ace_engineered", "ace_basic_base": "ace_basic"}
+
+__all__ = ["STAGE_ALIASES", "canonical_stage_name", "resolve_stage_path",
+           "canonical_ace_tag", "resolve_ace_path"]
 
 
 def canonical_stage_name(name: str) -> str:
@@ -39,3 +42,21 @@ def resolve_stage_path(directory, stage: str, kind="jsonl") -> str:
         if candidate.is_file():
             return str(candidate)
     return str(Path(directory) / (canonical + suffix))
+
+
+def canonical_ace_tag(tag: str) -> str:
+    """Chuẩn hóa tag của playbook và checkpoint ACE cũ."""
+    return ACE_TAG_ALIASES.get(tag, tag)
+
+
+def resolve_ace_path(directory, tag: str, kind="playbook") -> str:
+    """Đọc playbook/checkpoint cũ mà vẫn ưu tiên tên chuẩn; không ghi file."""
+    suffix = {"playbook": ".txt", "progress": ".json"}[kind]
+    canonical = canonical_ace_tag(tag)
+    names = [canonical] + [old for old, new in ACE_TAG_ALIASES.items()
+                           if new == canonical]
+    for name in names:
+        candidate = Path(directory) / f"{kind}_{name}{suffix}"
+        if candidate.is_file():
+            return str(candidate)
+    return str(Path(directory) / f"{kind}_{canonical}{suffix}")

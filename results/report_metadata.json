@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-23T08:41:42.587377+00:00",
+  "generated_at_utc": "2026-12-23T08:50:34.716654+00:00",
   "notebook": "notebooks/09_final_report.ipynb",
   "code_cells_executed": 12,
   "python": "3.14.10",
@@ -19,11 +19,11 @@
     "vinumqa/data.py": "09bd7fb87fd327ef53637e9dd1151275b655b72de984d1cc5f99e50d94ee020d",
     "vinumqa/dsl.py": "fe9f3ef2c87f2394450888c943686bcf87dbdd81bc83c17a7a9dd0a058e4f473",
     "vinumqa/fewshot.py": "e2d30616dab7acd55dd7dbc4c0a33bf31a98d05cb524cfcc452600384a5fc762",
-    "vinumqa/io_utils.py": "4d616863b6c699142f752352217f4375975cf2b2a94ecdaa86f0009d38c32303",
+    "vinumqa/io_utils.py": "4e0e9a3273fe5c725cdcbbc5d3c92a20ecdb825b122753de3ecf92b4702ff947",
     "vinumqa/pipeline.py": "285b2f699558d8e8ae554e515cf1dd0d77e613bff460126092f91df8dd24c868",
     "vinumqa/prompts.py": "d97f0b6faf7228846895379b50219b0ffce2289fd3e180e40c1ad8fd9313bec6",
     "vinumqa/sft.py": "f609f293f0f5e652a4282f318225411734672dd85d4658bd15c1c762d04119b6",
-    "vinumqa/stages.py": "1c5ad43e0c44c1a7be810934663830ba05e320e49e7f1e4c500bd5886dd50726",
+    "vinumqa/stages.py": "069638c20782d568cd38f19dd8b33c2a6e8530ee9ecaefe005b5659ff61a750f",
     "vinumqa/stats.py": "cb70ea0cb275c776caa02003356a42c4097033c87f80875cf2aa9ec2412fef38",
     "notebooks/09_final_report.ipynb": "5bc40047b205b4499a25514829b5026633dc4198b1a3c5a39274ed39403a13e2",
     "tools/rebuild_report.py": "c848bea74229a66ee55a5ae878e9c26cfc778f243862be423b3cdbed973d7a74"

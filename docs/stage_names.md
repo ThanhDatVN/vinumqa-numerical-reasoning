@@ -32,5 +32,19 @@ written using current IDs.
 revision, aliases and prediction hashes. `vinumqa/stages.py` defines loader aliases.
 Archived reports retain their original IDs as historical records.
 
+ACE artifacts follow the same convention:
+
+| Previous filename | Current filename |
+| --- | --- |
+| `playbook_ace_base.txt` | `playbook_ace_engineered.txt` |
+| `playbook_ace_basic_base.txt` | `playbook_ace_basic.txt` |
+| `progress_ace_base.json` | `progress_ace_engineered.json` |
+| `progress_ace_basic_base.json` | `progress_ace_basic.json` |
+
+Notebooks 05 and 06 can read these previous names on Drive. Checkpoint tags are
+normalized before comparison; configuration checks still apply before resuming.
+New playbooks and checkpoints use current names, with current files preferred
+when both versions exist. Checkpoints remain outside Git.
+
 Run `python tools/audit_repository.py` to check these hashes, metadata IDs,
 reported metrics, comparison parents and documentation links.

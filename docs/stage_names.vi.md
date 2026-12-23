@@ -31,5 +31,19 @@ cũ trên Drive khi chưa có file tên mới; kết quả chạy mới luôn gh
 tên, bảng đối chiếu và mã băm dự đoán. `vinumqa/stages.py` định nghĩa các tên mà bộ
 nạp hỗ trợ. Báo cáo trong `archive/` giữ nguyên tên lịch sử để truy nguyên.
 
+Các file ACE tuân theo cùng quy ước:
+
+| Tên file trước đây | Tên file hiện tại |
+| --- | --- |
+| `playbook_ace_base.txt` | `playbook_ace_engineered.txt` |
+| `playbook_ace_basic_base.txt` | `playbook_ace_basic.txt` |
+| `progress_ace_base.json` | `progress_ace_engineered.json` |
+| `progress_ace_basic_base.json` | `progress_ace_basic.json` |
+
+Notebook 05 và 06 vẫn đọc các tên cũ này trên Drive. Tag checkpoint được chuẩn hóa
+trước khi so sánh; vẫn kiểm tra cấu hình trước khi nối tiếp. Playbook và checkpoint
+mới ghi theo tên chuẩn, được ưu tiên khi cả hai tên cùng tồn tại. Checkpoint không
+được đưa vào Git.
+
 Chạy `python tools/audit_repository.py` để kiểm tra mã băm, tên trong metadata,
 chỉ số, mốc so sánh và liên kết tài liệu.
