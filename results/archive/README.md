@@ -1,19 +1,23 @@
-# Báo cáo gốc ngày 22/09/2026
+# Original reports: September 22, 2026
 
-Ba file được giữ nguyên nội dung để truy nguyên lần chạy cũ:
+**English** · [Tiếng Việt](README.vi.md)
 
-- [`metrics_20260922_1922.csv`](metrics_20260922_1922.csv): 9 cấu hình chính.
-- [`statistical_tests_20260922_1922.csv`](statistical_tests_20260922_1922.csv): 32 dòng kiểm định.
-- [`report_20260922_1922.png`](report_20260922_1922.png): ảnh báo cáo gốc.
+These artifacts preserve the original report contents:
 
-CSV kiểm định cũ dùng các cặp liền kề `03_sft → 04_selfeval_base`,
-`05_ace_base → 06_comb_E_A` và `06_comb_E_A → 08_tu_nhat_quan`. Các hiệu số đó là
-phép so hai dự đoán có thật, nhưng không đo việc thêm đúng cơ chế đang được diễn giải.
+- [`metrics_20260922_1922.csv`](metrics_20260922_1922.csv): nine main configurations.
+- [`statistical_tests_20260922_1922.csv`](statistical_tests_20260922_1922.csv): 32 paired-test rows.
+- [`report_20260922_1922.png`](report_20260922_1922.png): original report image.
 
-Báo cáo hiện tại trong [`../statistical_tests.csv`](../statistical_tests.csv) dùng
-đúng cấu hình cha, bổ sung đối chứng và giữ phép so bộ chọn `09_vidu_dong → 10_bo_chon`.
-Nó có 38 dòng kiểm định. Không cần chạy lại mô hình: mọi phép so được tính từ cùng
-13 cấu hình dự đoán gốc trong `stages/`.
+The old tests use adjacent pairs `03_sft → 04_selfeval_base`,
+`05_ace_base → 06_comb_E_A` and `06_comb_E_A → 08_tu_nhat_quan`.
+These compare genuine predictions, but their differences do not isolate the
+addition of the method being discussed.
 
-Các chỉ số EA/PA của từng cấu hình không đổi. Việc sửa báo cáo chỉ thay cách chọn cặp
-so sánh, bổ sung các phép đối chiếu và diễn giải thống kê.
+The current [`../statistical_tests.csv`](../statistical_tests.csv) uses the correct
+parents, adds controls and includes candidate selection
+`09_vidu_dong → 10_bo_chon`. It contains 38 test rows, all calculated from the same
+13 original prediction configurations in [`../stages/`](../stages/), without new
+model inference.
+
+Per-configuration EA and PA are unchanged. The revised report corrects comparison
+pairs, adds comparisons and clarifies statistical interpretation.

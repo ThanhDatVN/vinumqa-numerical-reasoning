@@ -1,266 +1,250 @@
-# Thiết kế thực nghiệm
+# Experimental methodology
 
-Tài liệu này mô tả cách từng cơ chế được cài đặt và đo. Kết quả số nằm ở
-[`results.md`](results.md).
+**English** · [Tiếng Việt](methodology.vi.md)
 
----
+This document describes how each method is implemented and evaluated. Numerical
+results are reported in [Results](results.md).
 
-## 1. Nguyên tắc chung
+## 1. Experimental principles
 
-**Mỗi cấu hình có một mốc so sánh rõ ràng.** Cố gắng giữ nguyên các yếu tố khác khi
-thêm một cơ chế. Riêng cấu hình lấy mẫu đồng thời đổi K, nhiệt độ và lượt sửa; cấu
-hình truy hồi đồng thời đổi cách chọn và số ví dụ. Hiệu số ở các cặp này đo cả gói
-thay đổi, không xác định được tác động riêng của từng yếu tố.
+**Assign an explicit comparison parent to each configuration.** Other conditions
+are held fixed where possible. The sampling configuration changes K, temperature
+and repair together; the retrieval configuration changes both example selection
+and example count. Their differences measure the combined changes rather than
+the isolated contribution of each component.
 
-**Mọi nấc chấm trên cùng 497 mẫu test, cùng thứ tự.** Nhờ vậy mọi so sánh đều là kiểm
-định ghép cặp (McNemar), mạnh hơn hẳn so sánh hai tỷ lệ độc lập.
+**Evaluate the same 497 test questions in the same order.** Comparisons are
+paired, allowing McNemar tests on per-example correctness.
 
-**Thang bậc là cây, không phải dây.** Nấc 4 xây trên nấc 2 chứ không phải nấc 3; nấc 8
-cũng vậy. Mỗi nấc được so với đúng nấc nó xây lên:
+**The experiment structure branches.** Self-evaluation and sampling build on the
+engineered prompt rather than on SFT:
 
 ```text
-01_basic
-  └─ 02_prompt_eng
+01_basic_prompt
+  └─ 02_engineered_prompt
        ├─ 03_sft
-       ├─ 04_selfeval_base ─ 05_ace_base
-       ├─ 06_comb_E_A
-       └─ 08_tu_nhat_quan ─ 09_vidu_dong ─ 10_bo_chon
+       ├─ 04_self_evaluation ─ 05_ace
+       ├─ 06_prompt_ace
+       └─ 08_self_consistency ─ 09_example_retrieval ─ 10_candidate_selection
 ```
 
-**Cấu hình sinh cố định giữa các nấc thang bậc.** `temperature = 0.1`,
-`max_tokens = 4096`, `max_seq_length = 17000`, seed cố định. Các nấc 8–10 cố ý đổi cấu
-hình sinh (K mẫu, nhiệt độ cao hơn) — đó là nội dung của chính cơ chế, và được ghi rõ
-trong metadata của nấc.
+The base generation settings are `temperature = 0.1`, `max_tokens = 4096`,
+`max_seq_length = 17000` and a fixed seed. The sampling branch intentionally
+changes the number of solutions and temperature; these settings are recorded
+in its metadata.
 
-**Phần cứng đồng nhất.** Toàn bộ nấc chạy trên A100-40GB với cùng `max_num_seqs = 48`.
-Notebook `09` có một bước kiểm tra công bằng, báo lỗi nếu phát hiện nấc nào lệch GPU,
-trần token, hay chế độ suy nghĩ.
+Stored configurations use A100-40GB with `max_num_seqs = 48`. Notebook 09 compares
+available metadata and reports differences in hardware, token limits and
+thinking mode, as well as missing declarations.
 
----
+## 2. Nested prompts
 
-## 2. Thang prompt
+The three prompt levels are nested: each level inserts text into the previous
+one, preserving shared text character for character.
 
-Ba mức prompt **lồng nhau**: mỗi mức là phép chèn thuần vào mức trước, phần dùng chung
-giống nhau từng ký tự.
+| Level | Added content | Used by |
+| --- | --- | --- |
+| `basic` | Operation list and output-format requirements | `01_basic_prompt`, `05_basic_ace` |
+| `no_fewshot` | Keyword-to-operation guidance | Intermediate construction |
+| `engineered` | Two fixed examples | Configuration 2 and its descendants |
 
-| mức | nội dung thêm | dùng ở |
-|---|---|---|
-| `basic` | danh sách phép toán + yêu cầu định dạng | nấc 1, 5c |
-| `no_fewshot` | + hướng dẫn ánh xạ từ khoá → phép toán | (trung gian) |
-| `engineered` | + hai ví dụ mẫu | nấc 2 trở đi |
+Check 3 in `tools/validate_project.py` verifies that each transition consists
+only of an insertion.
 
-Tính lồng nhau được kiểm tự động (`tools/validate_project.py`, phép kiểm 3): sửa chữ ở phần dùng
-chung sẽ làm hỏng phép đo nên bộ kiểm chặn lại.
+Three corrections in the engineered prompt were informed by gold-label
+statistics over **all 4,074 train, validation and test examples**, as documented
+in `vinumqa/prompts.py`:
 
-Ba chỉnh sửa trong prompt `engineered` dựa trên **thống kê nhãn vàng của cả 4.074 mẫu
-train + valid + test**, như ghi trong `vinumqa/prompts.py`:
+- All 618 inspected `table_*` arguments match row labels.
+- 2,053 references point to the immediately preceding operation; 109 point
+  further back.
+- For the inspected decrease-rate questions, 61 of 74 labels subtract the old
+  value from the new value.
 
-- quy tắc dùng `table_*` (618/618 lượt gọi có tham số khớp nhãn hàng)
-- chuỗi tham chiếu `#N` (2.053 tham chiếu tới bước ngay trước, 109 tới bước xa hơn)
-- thứ tự toán hạng khi hỏi mức giảm (61/74 nhãn lấy giá trị mới trừ giá trị cũ)
+This limits evaluation independence: test-label statistics informed prompt
+design. Results are exploratory. Independent generalization claims require a
+new evaluation set unused during prompt design or configuration selection.
 
-Đây là giới hạn về tính độc lập của đánh giá: thống kê test đã tham gia vào thiết kế
-prompt. Các kết quả cần được xem là nghiên cứu thăm dò; cần một tập mới chưa dùng để
-thiết kế hoặc chọn cấu hình trước khi khẳng định khả năng khái quát.
+## 3. Methods
 
----
+### 3.1 Supervised fine-tuning: configuration 3
 
-## 3. Các cơ chế
+Rejection sampling runs the base model on 2,000 training examples and retains
+solutions correct under PA or EA. The model's own solutions become training
+targets. LoRA uses rank 16, alpha 32, effective batch size 16 and three epochs.
+Filtering noisy gold labels and overly long records leaves 1,251 examples.
 
-### 3.1 Supervised fine-tuning (nấc 3)
+Targets retain the **`<think>…</think>` reasoning block**. An earlier implementation
+removed it, causing the Qwen3 chat template to construct an empty
+`<think></think>` assistant prefix. That diagnostic run produced two-character
+thinking blocks on all 497 test examples, reduced inference time from 10.1 to
+1.4 minutes and lost 11.27 EA points. Preserving reasoning recovered 11.07 points.
 
-Rejection sampling: chạy mô hình gốc trên 2.000 mẫu train, giữ lại những mẫu nó làm đúng
-(PA hoặc EA), dùng chính lời giải của nó làm đích huấn luyện. LoRA r=16, alpha=32, batch
-hiệu dụng 16, 3 epoch.
+### 3.2 Self-evaluation: configuration 4
 
-Đích huấn luyện **giữ nguyên khối suy luận** `<think>…</think>`. Đây là điểm mấu chốt:
-bản cài đặt đầu tiên cắt bỏ khối này, và chat template của Qwen3 khi đó dựng lượt
-assistant thành `<think></think>` rỗng — tức 1.251 ví dụ dạy mô hình bỏ qua suy luận. Hệ
-quả đo được: 497/497 mẫu test sinh khối suy nghĩ dài 2 ký tự, thời gian suy luận từ 10,1
-phút xuống 1,4 phút, EA tụt 11,27 điểm. Sau khi giữ lại khối suy luận, kết quả hồi phục
-+11,07 điểm.
+Each question receives two generation passes. The second prompt includes the
+first solution and its **actual executed value**, then asks the model to review
+the solution.
 
-Lọc dữ liệu: bỏ mẫu có nhãn vàng nhiễu (`vinumqa/data.py::is_noisy_gold`), bỏ mẫu quá
-dài. Còn 1.251/2.000 bản ghi.
+A gated variant accepts the second program only if it executes successfully or
+the first program also failed. Stored JSONL records allow this gate to be
+evaluated on CPU.
 
-### 3.2 Self-evaluation (nấc 4)
+Alongside comparison with configuration 2, the report compares first-pass and
+final solutions from the same run. This avoids introducing a separate
+first-pass decoding run into that comparison.
 
-Hai lượt sinh cho mỗi câu. Lượt hai nhận lời giải của lượt một kèm **giá trị nó chạy
-thật ra**, và được yêu cầu soát lại. Độ lớn con số là chỗ lộ lỗi rõ nhất nên nó được đưa
-vào prompt.
+### 3.3 Agentic Context Engineering: engineered and basic prompts
 
-Có một biến thể **có cổng**: chỉ nhận chương trình của bước hai khi nó thực thi được,
-hoặc khi bước một vốn cũng không chạy được. Biến thể này tính lại được từ file jsonl
-trên CPU, không cần chạy lại GPU.
+ACE learns a playbook through three roles on training data:
 
-Cách đo: ngoài phép so với nấc 2, nấc này còn có **đối chứng trong cùng lượt chạy** —
-chấm điểm chương trình của bước 1 và chương trình cuối trên đúng một lần sinh. Đối chứng
-này loại được nhiễu giải mã giữa hai lần chạy nên nhạy hơn hẳn.
+1. **Generator:** run the model on a batch of 32 examples.
+2. **Reflector:** use `gpt-4o-mini` to inspect errors and propose strategies.
+3. **Curator:** apply quality gates before inserting strategies into the playbook.
 
-### 3.3 ACE — Agentic Context Engineering (nấc 5, 5c)
+Quality gates reject semantic duplicates at similarity 0.98, structural
+duplicates, strategies with no operation and strategies that fail to repair
+the example that motivated them. The playbook holds at most 30 bullets and
+three bullets per error cluster.
 
-Vòng lặp ba vai trên tập train:
+At inference time, retrieval selects up to seven bullets: three from Tier 1
+(previously useful strategies) and four from Tier 2.
 
-1. **Generator** chạy mô hình trên một lô 32 mẫu
-2. **Reflector** (`gpt-4o-mini`) xem các câu sai, đề xuất quy tắc rút ra được
-3. **Curator** cho quy tắc qua cổng chất lượng rồi chèn vào playbook
+Playbook snapshots are selected using `0.6·EA + 0.4·PA` on 240 development
+examples from **`valid.json`**, evaluated every five rounds. Validation data have
+therefore participated in selection and should not be pooled with test data as
+a larger independent benchmark.
 
-Cổng chất lượng loại quy tắc trùng ngữ nghĩa (ngưỡng tương đồng 0,98), trùng cấu trúc,
-dưới một phép toán, và quy tắc **không sửa được câu nó sinh ra để sửa** (kiểm chứng bằng
-cách chạy lại thật). Playbook trần 30 bullet, tối đa 3 bullet mỗi cụm lỗi.
+`RandomRetriever` draws bullets **from the same learned playbook**:
 
-Lúc suy luận, `Retriever` chọn tối đa 7 bullet liên quan cho mỗi câu: 3 từ Tier-1 (bullet
-đã chứng minh hữu ích) và 4 từ Tier-2.
+| Comparison | What changes |
+| --- | --- |
+| No playbook → random bullets | Add playbook content with random selection |
+| Random bullets → retrieved bullets | Change bullet selection within the same playbook |
 
-Snapshot playbook được chọn theo điểm tổng hợp `0,6·EA + 0,4·PA` trên tập dev 240 mẫu
-lấy từ `valid.json`, đo mỗi 5 vòng. Valid đã tham gia chọn playbook, nên không nên
-gộp valid vào test rồi coi đó là một đánh giá độc lập lớn hơn.
+Each control has one run, so generation variation remains part of the measured
+differences. With the engineered prompt, the no-playbook baseline is
+`04_self_evaluation`, preserving self-evaluation in both conditions.
 
-**Đối chứng.** Một nhóm đối chứng dùng `RandomRetriever` — lấy bullet **ngẫu nhiên từ
-chính playbook đã học**. Nhờ vậy tách được hai phần:
+The control requires more than seven available bullets. Both stored playbooks
+meet this condition, with 12 and 16 bullets. The notebook warns otherwise.
 
-| phép so | đo cái gì |
-|---|---|
-| không playbook → bullet ngẫu nhiên | thêm nội dung playbook theo cách lấy ngẫu nhiên |
-| bullet ngẫu nhiên → bullet truy hồi | đổi cách chọn bullet trong cùng playbook |
+`05_basic_ace` repeats playbook learning with the basic prompt. It examines
+whether ACE can recover knowledge already supplied explicitly by the engineered
+prompt's keyword guidance.
 
-Mỗi đối chứng chỉ có một lượt chạy, nên các hiệu số vẫn lẫn biến thiên sinh. Trên
-prompt có hướng dẫn, mốc không playbook là `04_selfeval_base` để giữ tự đánh giá;
-không dùng `02_prompt_eng` cho phép phân rã này.
+### 3.4 Self-consistency: configuration 8
 
-Đối chứng chỉ có nghĩa khi playbook lớn hơn k=7; cả hai lần chạy đều thoả (12 và 16
-bullet) và notebook tự cảnh báo nếu không.
+Generate five solutions at `temperature = 0.7`, execute them and vote by
+**executed value**. Different program strings producing the same value count
+toward the same answer.
 
-**Nấc 5c** lặp lại toàn bộ quy trình trên prompt `basic`. Prompt `engineered` đã chứa
-sẵn ánh xạ từ khoá → phép toán, tức đúng loại tri thức ACE định rút ra; nấc 5c đo xem
-ACE có tự khám phá lại được nó không khi prompt không có gì.
+A higher temperature encourages distinct candidates. The report also compares
+K=1 across temperatures to help separate this change from voting.
+All candidates are retained in `cac_program` and `cac_gia_tri`, allowing
+sample-count curves and alternative voting rules to be recomputed on CPU.
 
-### 3.4 Self-consistency (nấc 8)
+**Execution-error repair:** after choosing a solution, regenerate a rejected
+program once with the executor's error message. Only failing examples take
+this additional pass.
 
-Sinh K=5 mẫu cho mỗi câu ở `temperature = 0.7`, thực thi cả năm, bỏ phiếu theo **giá trị
-thực thi** chứ không theo văn bản chương trình. Hai chương trình khác chữ mà cùng kết
-quả là cùng một lá phiếu.
+### 3.5 BM25 example retrieval: configuration 9
 
-Nhiệt độ phải cao hơn 0,1 thì năm mẫu mới khác nhau; ở `temperature = 0.1` chúng gần như
-trùng nhau và bỏ phiếu vô nghĩa. Phần đóng góp riêng của việc đổi nhiệt độ được đo tách
-ra (so k=1 ở hai nhiệt độ).
+Replace two fixed examples with three BM25-retrieved training examples. The
+deterministic example store retains 2,888 of 2,993 training records after noisy
+gold-label filtering and requires no external embedding service. For `table_*`
+examples, only the row label is included to reduce token use.
 
-Cả năm mẫu được lưu vào `cac_program` / `cac_gia_tri`, nên đường cong theo K và mọi luật
-bỏ phiếu thay thế dựng lại được trên CPU từ một lần chạy GPU.
+This comparison also changes the example count from two to three. There is no
+equal-count control isolating retrieval from example count.
 
-**Lượt sửa khi lỗi.** Sau khi chốt chương trình, câu nào executor từ chối được sinh lại
-một lượt kèm đúng thông báo lỗi. Chỉ câu hỏng mới đi qua bước này nên rất rẻ.
+### 3.6 Model-based candidate selection: configuration 10
 
-### 3.5 Ví dụ truy hồi BM25 (nấc 9)
+Group the five stored solutions into distinct candidates by executed value.
+A new prompt presents their programs and computed values; the model selects one.
 
-Thay hai ví dụ cố định trong prompt bằng 3 ví dụ truy hồi từ tập train theo BM25. Kho ví
-dụ lọc bỏ mẫu có nhãn vàng nhiễu (2.888/2.993 mẫu được giữ), tất định, không cần embedding
-ngoài. Với ví dụ dùng `table_*`, chỉ nhãn hàng được đưa vào để tiết kiệm ngân sách token.
+- **Run only when at least two valid values exist.** Of 497 examples, 379 have
+  one value and three have none, leaving 115 selection prompts.
+- **Hide vote counts.** Candidates are ordered by first appearance, avoiding
+  reuse of the majority signal that the selection method is intended to improve.
+- **Fall back safely.** Unreadable or out-of-range choices, and cases with fewer
+  than two candidates, retain the previous answer.
 
-Phép so đồng thời đổi số ví dụ từ 2 sang 3. Chưa có đối chứng giữ cùng số ví dụ để
-tách riêng lợi ích của truy hồi và số lượng ví dụ.
+The original five solutions are read from configuration 9 rather than generated
+again. Gold labels are used for evaluation, not inference-time selection.
 
-### 3.6 Bộ chọn bằng mô hình (nấc 10)
+## 4. Combination matrix: configuration 6
 
-Thay phép đếm phiếu bằng một lượt để mô hình tự chấm. Các mẫu được gom thành **ứng viên
-phân biệt** theo giá trị thực thi, rồi đưa cả nhóm vào prompt kèm giá trị mỗi ứng viên
-chạy ra; mô hình chọn một.
+A 2×2 matrix measures main effects and interactions of self-evaluation × ACE,
+using one solution, temperature 0.1 and fixed examples throughout.
 
-Ba quyết định thiết kế:
+| Cell | Self-evaluation | ACE | Configuration |
+| --- | :---: | :---: | --- |
+| E | · | · | `02_engineered_prompt` |
+| E+A | · | ✓ | `06_prompt_ace` |
+| E+S | ✓ | · | `04_self_evaluation` |
+| E+S+A | ✓ | ✓ | `05_ace` |
 
-- **Chỉ chạy trên câu có ≥2 ứng viên.** 382/497 câu có dưới hai giá trị hợp lệ
-  (379 câu có một, 3 câu không có), nên chỉ phải sinh 115 prompt.
-- **Không đưa số phiếu vào prompt.** Đó đúng là tín hiệu mà bỏ phiếu đã dùng, và ở nhóm
-  này nó sai 58 %. Thứ tự ứng viên theo lần xuất hiện đầu, không theo số phiếu.
-- **Fail-closed mọi nhánh.** Không đọc được lựa chọn, chọn ngoài phạm vi, hay câu một
-  ứng viên → giữ nguyên đáp án bỏ phiếu.
+Each main effect averages the two pairs differing only in that factor, with
+paired bootstrap confidence intervals. E+A reuses a playbook learned with
+self-evaluation; separate playbooks were not learned for each matrix cell.
 
-Nấc này không sinh lại lời giải nào: năm mẫu đã nằm trong file jsonl của nấc 9.
+A separate target run evaluates the selected matrix configuration with K=5,
+temperature 0.7, retrieved examples and repair. Distinct output IDs prevent
+these results from overwriting the fixed-generation matrix.
 
----
+## 5. Statistical analysis
 
-## 4. Ma trận tổ hợp (nấc 6)
+**Paired McNemar tests** compare correctness on the same questions. Report `b`
+(only the baseline is correct) and `c` (only the variant is correct) alongside
+the aggregate difference.
 
-Ma trận 2×2 đo **tác động chính và tương tác** của self-evaluation × ACE, giữ nguyên cấu
-hình sinh của thang bậc (1 mẫu, `temperature = 0.1`, ví dụ cố định) để hiệu số không lẫn
-phần đổi ngân sách tính toán.
+The **approximate 95% threshold**, `1.96·√(b+c)/n`, illustrates the scale of paired
+variation; it does not replace the exact McNemar p-value. Multiply by 100 for
+percentage points.
 
-| ô | self-eval | ACE | nấc |
-|---|:-:|:-:|---|
-| E | · | · | `02_prompt_eng` |
-| E+A | · | ✓ | `06_comb_E_A` |
-| E+S | ✓ | · | `04_selfeval_base` |
-| E+S+A | ✓ | ✓ | `05_ace_base` |
+**Paired bootstrap confidence intervals** resample question indices jointly.
+A pair is described as significant only when p < 0.05 **and** its confidence
+interval excludes zero.
 
-Tác động chính của mỗi yếu tố là trung bình hai cặp chỉ khác đúng yếu tố đó, kèm khoảng
-tin cậy bootstrap lấy mẫu lại theo mẫu.
+The 38 reported test rows, covering EA and PA, have no multiple-comparison
+adjustment. Significance is nominal for each pair and does not control error
+over the full family of comparisons. Resampling questions also does not measure
+variation across seeds or repeated model runs.
 
-Ô E+A dùng lại playbook được học trong điều kiện có tự đánh giá. Đây là một giới hạn
-của phép tách yếu tố: chưa học playbook riêng cho từng ô của ma trận.
+## 6. Gold-label quality
 
-Ngoài ma trận còn một **ô mục tiêu**: ô ma trận tốt nhất chạy lại ở cấu hình tốt nhất
-(K=5, nhiệt độ 0,7, ví dụ truy hồi, sửa-khi-lỗi). Hai nhóm ghi ra tên nấc khác nhau nên
-không đè lên nhau.
+The following label groups are excluded from SFT and the example store:
 
----
+| Group | Train | Validation | Test |
+| --- | ---: | ---: | ---: |
+| `multiply(#n, 100)` for percentages | 100 | 1 | 0 |
+| Non-executable programs | 5 | 0 | 0 |
 
-## 5. Thống kê
+Five training labels end with truncated syntax such as
+`subtract(a, b), divide(#0, b`. Adding a closing parenthesis does not repair the
+label: the resulting value disagrees with `exe_ans`.
 
-**McNemar ghép cặp** cho mọi so sánh giữa hai nấc. Báo cáo số câu chỉ một bên làm đúng
-(`b` và `c`) bên cạnh hiệu số, vì chúng cho biết mức xáo trộn — hai cấu hình có thể lệch
-nhau rất ít về tổng mà vẫn đổi đáp án ở hàng chục câu.
+## 7. Validation
 
-**Ngưỡng xấp xỉ 95 %** `1,96·√(b+c)/n` giúp đọc quy mô biến thiên của một cặp; không
-thay thế p-value McNemar chính xác. Khi trình bày bằng điểm phần trăm, nhân thêm 100.
+`python tools/validate_project.py --full` runs nine groups:
 
-**Khoảng tin cậy bootstrap** lấy mẫu lại theo mẫu (mọi ô chấm trên cùng 497 câu nên đây
-là cách đúng). Kết luận "có tác dụng" chỉ đưa ra khi p < 0,05 **và** khoảng tin cậy không
-chứa 0.
+| Check | Scope |
+| ---: | --- |
+| 1 | Valid notebooks, compilable cells, no committed outputs or Colab widget state |
+| 2 | Shared configuration ladder, token limits and context budgets |
+| 3 | Prompt levels differ only by insertion |
+| 4 | Unused public declarations and imports |
+| 5 | Notebook names used without any definition |
+| 6 | Execute notebook 09 with synthetic stored configurations |
+| 7 | Execute notebook 06's analysis using its own matrix declaration |
+| 8 | Exercise seven notebooks with a fake model, excluding real GPU/API operations |
+| 9 | Documentation links, notebook order, labels, EA/PA, comparison parents and stored tests |
 
-Các p-value chưa được hiệu chỉnh cho 38 dòng kiểm định hiện tại (gồm cả EA và PA). Kết luận có
-ý nghĩa chỉ là kết quả theo từng cặp ở mức danh nghĩa, chưa kiểm soát sai số của toàn
-bộ họ so sánh. Bootstrap lấy mẫu lại câu hỏi cũng chưa đo biến thiên giữa nhiều seed
-hoặc nhiều lần chạy mô hình.
+The fake-model check skips installation, package checks, model loading, training
+and real API calls. It injects a model, tokenizer and generator that returns the
+queried example's gold program. This checks control flow and scoring on real
+data, not model quality or GPU compatibility.
 
----
-
-## 6. Chất lượng dữ liệu
-
-Tập train có hai nhóm nhãn vàng không đáng tin, đều bị lọc khỏi dữ liệu SFT và kho ví dụ
-few-shot:
-
-| nhóm | train | valid | test |
-|---|---:|---:|---:|
-| `multiply(#n, 100)` biểu diễn phần trăm | 100 | 1 | 0 |
-| nhãn không thực thi được | 5 | 0 | 0 |
-
-Năm nhãn cụt cú pháp trong train có dạng `subtract(a, b), divide(#0, b` — thiếu dấu đóng
-ngoặc. Vá dấu ngoặc không phải cách chữa: chương trình vá xong chạy ra giá trị khác với
-`exe_ans` đã ghi, tức nhãn tự mâu thuẫn chứ không chỉ cụt chữ.
-
----
-
-## 7. Bộ kiểm
-
-`tools/validate_project.py --full` chạy chín nhóm kiểm tra: năm nhóm mã nguồn,
-ba nhóm thực thi logic và một nhóm đối chiếu tài liệu cùng kết quả đã lưu:
-
-| | kiểm gì |
-|--:|---|
-| 1 | notebook hợp lệ, biên dịch được, không sót output hay metadata Colab |
-| 2 | thang bậc, trần token, ngân sách ngữ cảnh đồng nhất giữa các notebook |
-| 3 | thang prompt là phép chèn thuần |
-| 4 | khai báo không ai dùng, import thừa |
-| 5 | tên gọi trong notebook mà không ô nào định nghĩa |
-| 6 | chạy trọn notebook `09` với nấc dựng sẵn |
-| 7 | chạy phần phân tích của notebook `06`, đọc ma trận thẳng từ notebook |
-| 8 | chạy logic bảy notebook bằng mô hình giả, bỏ các ô cần GPU/API thật |
-| 9 | liên kết tài liệu, thứ tự notebook, nhãn, EA/PA, cây so sánh và kiểm định đã lưu |
-
-Phép kiểm 8 bỏ các ô cài/kiểm gói, nạp mô hình, huấn luyện và gọi API thật rồi tiêm
-`model`/`tokenizer`/`generate` giả, trong đó `generate` trả về nhãn vàng của chính mẫu
-đang hỏi. Mọi nhánh chấm điểm vì vậy chạy trên dữ liệu thật. Nó không thay cho việc chạy
-GPU: chỉ chứng minh mã chạy tới cuối, không nói gì về chất lượng mô hình.
-
-Dữ liệu giả và báo cáo kiểm tra được ghi vào thư mục tạm, không ghi vào `runs/`
-hoặc thay đổi kết quả thực nghiệm của người dùng.
+Synthetic data and validation reports use temporary directories rather than
+the user's experiment output folders.

@@ -36,17 +36,20 @@ vinumqa_runs/
 # dựng lại được mà không cần GPU: xem tools/generate_figures.py
 /results/*
 !/results/stages/
-!/results/playbook_ace_base.txt
-!/results/playbook_ace_basic_base.txt
+!/results/playbook_ace_engineered.txt
+!/results/playbook_ace_basic.txt
 !/results/metrics.csv
 !/results/statistical_tests.csv
 !/results/report.png
 !/results/report_metadata.json
 !/results/README.md
+!/results/README.vi.md
 !/results/commit_map.json
+!/results/stage_names.json
 !/results/archive/
 /results/archive/*
 !/results/archive/README.md
+!/results/archive/README.vi.md
 !/results/archive/metrics_20260922_1922.csv
 !/results/archive/statistical_tests_20260922_1922.csv
 !/results/archive/report_20260922_1922.png

@@ -14,11 +14,13 @@ import csv
 import json
 import os
 
+from .stages import resolve_stage_path
+
 from .dsl import (check_ea, check_pa, classify_outcome, execute_program,
                   ly_do_khong_chay, n_ops)
 
 __all__ = ["save_full_jsonl", "save_raw_jsonl", "load_predictions",
-           "score_saved_predictions", "BASELINE_RESULTS"]
+           "score_saved_predictions", "BASELINE_RESULTS", "resolve_stage_path"]
 
 #: Bảng kết quả tham chiếu của 5 model (post Step-2), dùng để đối chiếu.
 BASELINE_RESULTS = {

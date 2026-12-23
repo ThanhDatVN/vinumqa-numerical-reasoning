@@ -1,90 +1,101 @@
-# Tái lập và phát triển
+# Reproduction and development
 
-[Tổng quan](../README.md) · [Notebook](../notebooks/README.md) · [Kết quả đã lưu](../results/README.md)
+**English** · [Tiếng Việt](reproduction.vi.md)
 
-## 1. Chọn mức tái lập
+[Overview](../README.md) · [Notebooks](../notebooks/README.md) · [Stored results](../results/README.md)
 
-| Mục tiêu | Dữ liệu đầu vào | Tài nguyên |
+## 1. Choose a reproduction level
+
+| Goal | Inputs | Resources |
 | --- | --- | --- |
-| Kiểm tra mã nguồn | Mã nguồn và `data/` | CPU |
-| Dựng hình, tính lại báo cáo | `results/stages/` | CPU |
-| Sinh lại dự đoán | Dữ liệu và mô hình Qwen3-8B | GPU |
-| Chạy lại toàn bộ SFT và ACE | Train, mô hình, API Reflector | GPU + API |
+| Validate the code | Source and `data/` | CPU |
+| Rebuild figures and aggregate reports | `results/stages/` | CPU |
+| Regenerate predictions | Data and Qwen3-8B weights | GPU |
+| Repeat SFT and ACE learning | Training data, model and Reflector API | GPU + API |
 
-Kiểm tra logic bằng mô hình giả không chứng minh chất lượng mô hình hay tính tương
-thích CUDA. Chạy lại GPU cũng không bảo đảm dự đoán khớp từng token với lần chạy gốc.
+Fake-model checks do not establish model quality or CUDA compatibility. GPU
+reruns are also not guaranteed to reproduce every original generated token.
 
-## 2. Môi trường CPU
+## 2. CPU environment
 
-Dùng Python 3.11 trở lên. Từ thư mục gốc:
+Use Python 3.11 or newer. From the repository root:
 
 ```bash
 python -m venv .venv
 ```
 
-| Shell | Kích hoạt môi trường |
+| Shell | Activate |
 | --- | --- |
 | PowerShell | `.venv\Scripts\Activate.ps1` |
 | Bash/zsh | `source .venv/bin/activate` |
 
-Nếu không kích hoạt môi trường, gọi trực tiếp `.venv\Scripts\python.exe` trên Windows
-hoặc `.venv/bin/python` trên Linux/macOS thay cho `python`.
+In PowerShell, also run `$env:PYTHONUTF8 = "1"` before the commands below so
+Vietnamese output uses UTF-8.
+
+Alternatively, replace `python` with `.venv\Scripts\python.exe` on Windows or
+`.venv/bin/python` on Linux/macOS without activating the environment.
 
 ```bash
 python -m pip install -r requirements.txt
 python -m pytest tests/ -q -W error
 python tools/validate_project.py --full
 python tools/check_notebook_names.py
-python tools/generate_figures.py --output outputs/figures
+python tools/generate_figures.py --language en --output outputs/figures
 python tools/rebuild_report.py --output outputs/report
 ```
 
-`requirements.txt` phục vụ kiểm tra và phân tích CPU. Các thư viện GPU được cài riêng
-theo phiên bản trong từng notebook; không cài chồng môi trường GPU vào `.venv` này.
+`requirements.txt` is for CPU validation and analysis. GPU libraries are installed
+separately at the versions specified in each notebook.
 
-## 3. Đọc kết quả đã lưu trên máy
+## 3. Analyze the stored results locally
 
-Dựng sáu hình bằng `generate_figures.py` như trên. `rebuild_report.py` tự thực thi
-các ô CPU của notebook 09 trên bản sao tạm, rồi xuất `metrics.csv`,
-`statistical_tests.csv`, `report.png` và `report_metadata.json` vào thư mục đầu ra.
-Không cần cài Jupyter để dùng công cụ này.
+`generate_figures.py` rebuilds six figures. Select English with `--language en`
+or Vietnamese with `--language vi` (the default). Committed English figures are
+in `docs/figures/en/`; Vietnamese figures are in `docs/figures/`.
 
-Để mở và chạy trực tiếp notebook
-[`09_final_report`](../notebooks/09_final_report.ipynb) với kết quả có sẵn, sao chép
-`results/stages/` sang `runs/stages/` rồi mở notebook từ thư mục gốc. Notebook mặc định
-dùng `runs/` khi phát hiện đang chạy trong bản sao local của repository.
+`rebuild_report.py` executes notebook 09's CPU cells on temporary copies of the
+inputs, then exports `metrics.csv`, `statistical_tests.csv`, `report.png` and
+`report_metadata.json`. Jupyter is not required for this command. The aggregate
+notebook report retains its original Vietnamese text and data keys.
 
-Cũng có thể đặt biến môi trường `VINUMQA_OUTPUT_DIR` trỏ tới một thư mục chứa
-`stages/` trước khi chạy ô cấu hình. Đây vừa là nơi đọc các cấu hình vừa là nơi ghi
-báo cáo mới, nên dùng bản sao làm việc thay vì thư mục kết quả gốc.
-`VINUMQA_CONFIG_PATH` cho phép chỉ định file ghi nhớ cấu hình riêng.
+To open [notebook 09](../notebooks/09_final_report.ipynb) directly, copy
+`results/stages/` to `runs/stages/` and open the notebook from the repository root.
+Its local default output directory is `runs/`.
 
-Một số bảng đối chiếu lịch sử cần các CSV tham chiếu ngoài cây hiện tại. Khi không có
-những file này, notebook bỏ qua phần chấm lại dự đoán tham chiếu;
-13 cấu hình hiện tại không phụ thuộc vào chúng.
+You can set `VINUMQA_OUTPUT_DIR` before the configuration cell to use another
+directory containing `stages/`. This directory is used for both reading results
+and writing new reports; work on a copy of the original results.
+`VINUMQA_CONFIG_PATH` selects a separate configuration-memory file.
 
-## 4. Chạy thực nghiệm trên Colab
+Some historical baseline comparisons require external prediction CSVs no longer
+in the current tree. The notebook skips rescoring those baselines when the files
+are absent; the 13 current configurations do not depend on them.
 
-1. Mở [notebook 00](../notebooks/00_data_audit.ipynb), kiểm tra dữ liệu trên CPU.
-2. Chọn notebook trong [bảng lộ trình](../notebooks/README.md), mở bằng liên kết Colab.
-3. Với notebook 01–08, chọn GPU. Kết quả gốc dùng **A100-40GB**; GPU khác có thể cần
-   cấu hình lô khác và không được mặc nhiên coi là phép lặp cùng điều kiện.
-4. Chạy các ô cài đặt và tự kiểm gói trước khi nạp mô hình. Kết quả mặc định ghi xuống
-   `/content/drive/MyDrive/vinumqa_runs` để giữ qua các lần đổi runtime.
-5. Làm theo cổng kiểm và hướng dẫn restart trong notebook. Riêng notebook 03 gồm ba
-   pha với vòng đời mô hình khác nhau; không dùng “Run all” xuyên qua các lần restart.
-6. Với notebook 05, thêm `OPENAI_API_KEY` vào Colab Secrets cho Reflector; notebook
-   có thể gọi API tính phí. Trường backend/model trong metadata cho biết cấu hình đã dùng.
-7. Sau khi đủ các nhánh, chạy notebook 09 trên CPU để xuất báo cáo.
+## 4. Run experiments on Colab
 
-Notebook 06 tái sử dụng playbook từ 05. Notebook 08 tái sử dụng năm ứng viên của
-`09_vidu_dong` do notebook 07 tạo ra. Thiếu kết quả đầu vào thì cần chạy nhánh tương ứng.
+1. Open [notebook 00](../notebooks/00_data_audit.ipynb) and audit the data on CPU.
+2. Select a notebook from the [roadmap](../notebooks/README.md) and use its Colab link.
+3. Choose a GPU for notebooks 01–08. Original results use **A100-40GB**. Other GPUs
+   may require different batching and should not automatically be treated as
+   repeated runs under identical conditions.
+4. Run installation and package self-checks before loading the model. Colab
+   defaults to `/content/drive/MyDrive/vinumqa_runs` so outputs survive restarts.
+5. Follow the notebook's gates and restart instructions. Notebook 03 has three
+   phases with separate model lifecycles; do not run across restart boundaries
+   as though they were a single uninterrupted session.
+6. For notebook 05, put `OPENAI_API_KEY` in Colab Secrets. Reflector calls can
+   incur API charges; metadata records the backend and model used.
+7. After completing the required branches, run notebook 09 on CPU.
 
-## 5. Hồ sơ môi trường của lần chạy gốc
+Notebook 06 reuses the playbook from 05. Notebook 08 reuses the five candidates
+of `09_example_retrieval` generated by notebook 07. Missing inputs require the relevant
+branch to be run first.
 
-Ví dụ từ [`09_vidu_dong_meta.json`](../results/stages/09_vidu_dong_meta.json):
+## 5. Original environment record
 
-| Thành phần | Phiên bản/giá trị đã lưu |
+Example from [`09_example_retrieval_meta.json`](../results/stages/09_example_retrieval_meta.json):
+
+| Component | Stored version or value |
 | --- | --- |
 | Python | 3.13.15 |
 | GPU | NVIDIA A100-SXM4-40GB |
@@ -96,38 +107,41 @@ Ví dụ từ [`09_vidu_dong_meta.json`](../results/stages/09_vidu_dong_meta.jso
 | Sentence Transformers | 5.7.0 |
 | `max_tokens` / `max_seq_length` | 4096 / 17000 |
 
-Đây là hồ sơ của kết quả đã lưu, không phải khẳng định tương thích với mọi image
-Colab mới. Mỗi file metadata là nguồn đối chiếu cho chính cấu hình đó.
-Thời gian GPU toàn lộ trình khoảng 15 giờ là ước lượng ghi nhận của dự án, không phải
-cam kết thời gian chạy lại.
+These are recorded run conditions, not a compatibility guarantee for every
+future Colab image. Consult each configuration's metadata for its environment.
+The approximately 15 GPU-hour estimate covers the original research workflow
+and is not a promised rerun duration.
 
-## 6. Quy ước khi thay đổi dự án
+## 6. Project conventions
 
-- Tên file Python, tài liệu và hình dùng tiếng Anh `snake_case`; `README.md`,
-  `LICENSE`, `CITATION.cff` giữ tên theo quy ước của GitHub.
-- Nội dung giải thích dùng tiếng Việt có dấu. Giữ tên API, khóa dữ liệu và mã cấu hình
-  đã công bố khi cần tương thích kết quả lịch sử.
-- Tách logic dùng chung vào `vinumqa/`; notebook điều phối thí nghiệm và ghi cấu hình.
-- Giữ nguyên prompt tham chiếu trong `_prompt_text.py`; thử prompt mới bằng cấu hình
-  hoặc hằng số mới và ghi rõ dữ liệu đã dùng để thiết kế.
-- Đặt kết quả mới trong thư mục chạy riêng. Không sửa dữ liệu hay metadata cũ để làm
-  khớp một kết luận mới.
-- Trước commit, chạy các lệnh kiểm tra ở mục 2 và xóa output notebook.
+- Use English `snake_case` filenames. Keep conventional names such as
+  `README.md`, `README.vi.md`, `LICENSE` and `CITATION.cff`.
+- Maintain matching English (`*.md`) and Vietnamese (`*.vi.md`) documentation,
+  with language links at the top and links to related pages in the same language.
+- Preserve API names, serialized data keys, published configuration IDs and
+  Vietnamese experiment text when compatibility requires it.
+- Put shared logic in `vinumqa/`; use notebooks to coordinate experiments and
+  record their settings.
+- Preserve reference prompts in `_prompt_text.py`. Add new variants explicitly
+  and document which data informed their design.
+- Store new results separately. Keep original labels, metadata and predictions
+  available for independent inspection.
+- Run the validation commands before committing, and clear notebook outputs.
 
-## 7. Các công cụ kiểm tra
+## 7. Validation and reporting tools
 
-| Công cụ | Phạm vi |
+| Tool | Scope |
 | --- | --- |
-| `validate_project.py` | Notebook hợp lệ, cấu hình, prompt, tên và khai báo |
-| `validate_project.py --full` | Thêm báo cáo CPU, phân tích ma trận và logic notebook bằng mô hình giả |
-| `audit_repository.py` | Đối chiếu liên kết, 13 cấu hình từng mẫu và các dòng kiểm định đã lưu |
-| `smoke_test_notebooks.py` | Chạy riêng logic các notebook GPU, bỏ phần cần mô hình thật |
-| `check_notebook_names.py` | Phát hiện tên được dùng ở ô trước khi có định nghĩa |
-| `measure_notebook_coverage.py` | Đo độ phủ dòng phần phân tích của notebook 06 và 09 |
-| `generate_figures.py` | Dựng hình từ JSONL và metadata đã lưu |
-| `rebuild_report.py` | Chạy báo cáo CPU trên kết quả thật, ghi kèm hash đầu vào/mã nguồn |
+| `validate_project.py` | Notebook validity, configuration, prompt and name checks |
+| `validate_project.py --full` | Also exercise CPU reports, matrix analysis and fake-model notebook logic |
+| `audit_repository.py` | Documentation links, original predictions, metrics and paired tests |
+| `smoke_test_notebooks.py` | Exercise GPU-notebook logic without a real model |
+| `check_notebook_names.py` | Detect names used before their defining cell |
+| `measure_notebook_coverage.py` | Measure executed analysis lines in notebooks 06 and 09 |
+| `generate_figures.py` | Rebuild six figures in English or Vietnamese |
+| `rebuild_report.py` | Execute the CPU report and record source/input hashes |
 
-Ví dụ chạy riêng logic notebook chọn ứng viên:
+For example, exercise the candidate-selection notebook alone:
 
 ```bash
 python tools/smoke_test_notebooks.py 08

@@ -74,7 +74,7 @@ def _load_stage_gia(tap):
     from vinumqa import dsl
 
     def f(st, quiet=False):
-        if st != "09_vidu_dong":
+        if st != "09_example_retrieval":
             return None
         ra = []
         for k, s in enumerate(tap["test"]):
@@ -162,7 +162,7 @@ def dung_ns(tap):
         "REPETITION_PENALTY": 1.0, "RANDOM_SEED": 42, "BATCH_SIZE": 512,
         "GPU_MEM_UTIL": 0.85, "MAX_NUM_SEQS": 48,
         "MODEL_NAME": "gia/Qwen3-8B", "MODEL_TAG": "gia",
-        "BASE_TAG": "base", "PREV_STAGE": "02_prompt_eng", "LORA_REQUEST": None,
+        "BASE_TAG": "base", "PREV_STAGE": "02_engineered_prompt", "LORA_REQUEST": None,
         "train_all": tap["train"], "valid_all": tap["valid"], "test_all": tap["test"],
         "OUTPUT_DIR": ra, "LOG_DIR": os.path.join(ra, "logs"),
         "RESULT_DIR": os.path.join(ra, "stages"),
@@ -173,7 +173,7 @@ def dung_ns(tap):
         "ty_le_bi_cat": lambda: 0.0,
         "bi_cat_theo_buoc": lambda: {},
         "save_stage": _save_stage_gia,
-        # `10_bo_chon` doc lai nac 09 de lay 5 mau da luu. Tra None la o #7 dung o
+        # `10_candidate_selection` doc lai nac 09 de lay 5 mau da luu. Tra None la o #7 dung o
         # cong va moi o phia sau nam im — dung cai bay ma phep kiem nay sinh ra de bat.
         "load_stage": _load_stage_gia(tap),
         # Phải đặt tên Y HỆT hàm thật, nếu không ô in lại khối meta sẽ tìm nhầm file.
@@ -203,7 +203,7 @@ def _tiem_sau_pha_a(ns):
         stats = _C({"reflected": 5, "added": 1, "evicted": 0})
     ns.update({"PLAYBOOK": _pb, "trainer": TrainerGia(),
                "PLAYBOOK_PATH": os.path.join(RUN_DIR, "playbook_thu.txt"),
-               "ACE_TAG": "ace_base", "eval_log": [{"round": 1, "EA": 0.6, "PA": 0.5}],
+               "ACE_TAG": "ace_engineered", "eval_log": [{"round": 1, "EA": 0.6, "PA": 0.5}],
                "best": {"playbook": _pb, "score": 0.6, "EA": 0.6, "PA": 0.5, "round": 1}})
 
 

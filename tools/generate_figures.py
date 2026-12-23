@@ -20,6 +20,12 @@ import matplotlib.pyplot as plt
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, GOC)
+LANGUAGE = "vi"
+
+
+def _text(vi, en):
+    """Chọn ngôn ngữ nhãn hình, giữ nguyên số liệu và định danh cấu hình."""
+    return en if LANGUAGE == "en" else vi
 
 # Bảng màu dịu, phân biệt được cả khi in đen trắng nhờ khác độ đậm.
 XANH, XAM, DO, CAM, TIM = "#2f6f9f", "#b0b7bd", "#a63d40", "#d9a441", "#6b5b95"
@@ -67,11 +73,15 @@ def _ghi(fig, ra, ten):
 
 # ═══════════════════════════════ 1. thang bậc ═══════════════════════════════
 def hinh_thang_bac(nac, meta, ra):
-    thu_tu = ["01_basic", "02_prompt_eng", "03_sft", "04_selfeval_base", "05_ace_base",
-              "06_comb_E_A", "08_tu_nhat_quan", "09_vidu_dong", "10_bo_chon"]
-    nhan = ["01\ncơ bản", "02 ← 01\nprompt", "03 ← 02\nSFT", "04 ← 02\ntự đánh giá",
-            "05 ← 04\nACE", "06 ← 02\nACE riêng", "08 ← 02\nK=5 + sửa",
-            "09 ← 08\ntruy hồi", "10 ← 09\nbộ chọn"]
+    thu_tu = ["01_basic_prompt", "02_engineered_prompt", "03_sft", "04_self_evaluation", "05_ace",
+              "06_prompt_ace", "08_self_consistency", "09_example_retrieval", "10_candidate_selection"]
+    nhan = _text(
+        ["01\ncơ bản", "02 ← 01\nprompt", "03 ← 02\nSFT", "04 ← 02\ntự đánh giá",
+         "05 ← 04\nACE", "06 ← 02\nACE riêng", "08 ← 02\nK=5 + sửa",
+         "09 ← 08\ntruy hồi", "10 ← 09\nbộ chọn"],
+        ["01\nbasic", "02 ← 01\nprompt", "03 ← 02\nSFT", "04 ← 02\nself-eval",
+         "05 ← 04\nACE", "06 ← 02\nACE only", "08 ← 02\nK=5 + repair",
+         "09 ← 08\nretrieval", "10 ← 09\nselector"])
     co = [s for s in thu_tu if s in nac]
     nhan = [n for s, n in zip(thu_tu, nhan) if s in nac]
     ea = [meta[s]["metrics"]["EA"] * 100 for s in co]
@@ -90,7 +100,9 @@ def hinh_thang_bac(nac, meta, ra):
     ax.set_xticklabels(nhan, fontsize=7.5)
     ax.set_ylim(0, 92)
     ax.set_ylabel("%")
-    ax.set_title(f"Kết quả theo cấu hình — Qwen3-8B, ViNumQA test ({len(nac[co[0]])} mẫu)")
+    ax.set_title(_text(
+        f"Kết quả theo cấu hình — Qwen3-8B, ViNumQA test ({len(nac[co[0]])} mẫu)",
+        f"Results by configuration — Qwen3-8B, ViNumQA test ({len(nac[co[0]])} questions)"))
     ax.legend(loc="upper left", fontsize=8)
     _ghi(fig, ra, "01_experiment_tree.png")
 
@@ -98,18 +110,23 @@ def hinh_thang_bac(nac, meta, ra):
 # ═══════════════════════ 2. đóng góp từng kỹ thuật ═══════════════════════
 def hinh_dong_gop(nac, ra):
     from vinumqa import stats
-    CAP = [("Prompt engineering", "01_basic", "02_prompt_eng"),
-           ("ACE — nội dung playbook\n(trên prompt cơ bản)", "01_basic",
-            "05c_ace_basic_random_base"),
-           ("K=5 + tăng nhiệt độ + sửa lỗi", "02_prompt_eng", "08_tu_nhat_quan"),
-           ("Truy hồi BM25 + số ví dụ 2 → 3", "08_tu_nhat_quan", "09_vidu_dong"),
-           ("ACE — cơ chế truy hồi", "05_ace_random_base", "05_ace_base"),
-           ("SFT trên dữ liệu tự sinh", "02_prompt_eng", "03_sft"),
-           ("Self-eval", "02_prompt_eng", "04_selfeval_base"),
-           ("Bộ chọn", "09_vidu_dong", "10_bo_chon"),
-           ("ACE — nội dung playbook\n(trên prompt đầy đủ)", "04_selfeval_base",
-            "05_ace_random_base"),
-           ("Self-eval trên cấu\nhình tốt nhất", "09_vidu_dong", "04_selfeval_base_moi")]
+    CAP = [("Prompt engineering", "01_basic_prompt", "02_engineered_prompt"),
+           (_text("ACE — nội dung playbook\n(trên prompt cơ bản)",
+                  "ACE — playbook content\n(basic prompt)"), "01_basic_prompt",
+            "05_basic_ace_random_control"),
+           (_text("K=5 + tăng nhiệt độ + sửa lỗi", "K=5 + temperature + repair"),
+            "02_engineered_prompt", "08_self_consistency"),
+           (_text("Truy hồi BM25 + số ví dụ 2 → 3", "BM25 retrieval + examples 2 → 3"),
+            "08_self_consistency", "09_example_retrieval"),
+           (_text("ACE — cơ chế truy hồi", "ACE — retrieval"), "05_ace_random_control", "05_ace"),
+           (_text("SFT trên dữ liệu tự sinh", "SFT on self-generated data"), "02_engineered_prompt", "03_sft"),
+           ("Self-eval", "02_engineered_prompt", "04_self_evaluation"),
+           (_text("Bộ chọn", "Candidate selector"), "09_example_retrieval", "10_candidate_selection"),
+           (_text("ACE — nội dung playbook\n(trên prompt đầy đủ)",
+                  "ACE — playbook content\n(engineered prompt)"), "04_self_evaluation",
+            "05_ace_random_control"),
+           (_text("Self-eval trên cấu\nhình tốt nhất", "Self-eval with best\nsampling settings"),
+            "09_example_retrieval", "04_self_evaluation_sampling")]
     d = []
     for title, base, variant in CAP:
         if base not in nac or variant not in nac:
@@ -136,12 +153,14 @@ def hinh_dong_gop(nac, ra):
     ax.axvline(0, color="#333", lw=0.9)
     ax.set_yticks(list(y))
     ax.set_yticklabels([r[0] for r in d], fontsize=8)
-    ax.set_xlabel("Δ EA (điểm phần trăm)")
-    ax.set_title("Hiệu số EA theo từng cặp cấu hình")
+    ax.set_xlabel(_text("Δ EA (điểm phần trăm)", "Δ EA (percentage points)"))
+    ax.set_title(_text("Hiệu số EA theo từng cặp cấu hình", "EA differences by comparison pair"))
     ax.set_xlim(-6, 29)
     ax.text(0.985, 0.045,
-            "vạch dọc = ngưỡng xấp xỉ 95 %\n"
-            "cột đậm: McNemar p<0,05 và KTC không chứa 0; chưa hiệu chỉnh nhiều phép so",
+            _text("vạch dọc = ngưỡng xấp xỉ 95 %\n"
+                  "cột đậm: McNemar p<0,05 và KTC không chứa 0; chưa hiệu chỉnh nhiều phép so",
+                  "markers: approximate 95% threshold\n"
+                  "colored bars: McNemar p<0.05 and CI excludes 0; no multiple-test adjustment"),
             transform=ax.transAxes, ha="right", fontsize=7.3, color="#444")
     _ghi(fig, ra, "02_method_effects.png")
 
@@ -149,39 +168,45 @@ def hinh_dong_gop(nac, ra):
 # ═══════════════ 3. đường cong số mẫu và trần best-of-K ═══════════════
 def hinh_duong_cong_k(nac, ra):
     from vinumqa import data, pipeline
-    if "09_vidu_dong" not in nac:
+    if "09_example_retrieval" not in nac:
         return
     test = data.load_all(os.path.join(GOC, "data"))["test"]
-    r9 = nac["09_vidu_dong"]
+    r9 = nac["09_example_retrieval"]
     ks = list(range(1, (r9[0].get("k_da_sinh") or 5) + 1))
     ea = [pipeline.summarize(pipeline.tu_nhat_quan(r9, test, k), "")["EA"] * 100 for k in ks]
     tran = pipeline.tran_best_of_k(r9)["EA_tran"] * 100
 
     fig, ax = plt.subplots(figsize=(6.4, 4.0))
-    ax.plot(ks, ea, "o-", color=XANH, lw=2, ms=6, label="bỏ phiếu theo giá trị", zorder=3)
-    ax.axhline(tran, color=XAM, lw=1.6, ls="--", label=f"trần best-of-{ks[-1]} ({tran:.2f})")
-    if "10_bo_chon" in nac:
-        bc = sum(r["ea"] for r in nac["10_bo_chon"]) / len(nac["10_bo_chon"]) * 100
-        ax.plot([ks[-1]], [bc], "D", color=DO, ms=7, zorder=4, label=f"bộ chọn ({bc:.2f})")
+    ax.plot(ks, ea, "o-", color=XANH, lw=2, ms=6,
+            label=_text("bỏ phiếu theo giá trị", "vote by executed value"), zorder=3)
+    ax.axhline(tran, color=XAM, lw=1.6, ls="--",
+               label=_text(f"trần best-of-{ks[-1]} ({tran:.2f})",
+                           f"best-of-{ks[-1]} ceiling ({tran:.2f})"))
+    if "10_candidate_selection" in nac:
+        bc = sum(r["ea"] for r in nac["10_candidate_selection"]) / len(nac["10_candidate_selection"]) * 100
+        ax.plot([ks[-1]], [bc], "D", color=DO, ms=7, zorder=4,
+                label=_text(f"bộ chọn ({bc:.2f})", f"selector ({bc:.2f})"))
     ax.fill_between([ks[0], ks[-1]], ea[-1], tran, color=CAM, alpha=0.13, zorder=0)
-    ax.annotate(f"{tran - ea[-1]:.2f} điểm\nchưa khai thác",
+    ax.annotate(_text(f"{tran - ea[-1]:.2f} điểm\nchưa khai thác",
+                      f"{tran - ea[-1]:.2f} points\nunrealized"),
                 xy=(ks[-1] - 0.9, (ea[-1] + tran) / 2), fontsize=8, color="#8a6d2f",
                 ha="center", va="center")
     for k, v in zip(ks, ea):
         ax.text(k, v - 1.25, f"{v:.2f}", ha="center", fontsize=7.5)
     ax.set_xticks(ks)
-    ax.set_xlabel("số mẫu k")
+    ax.set_xlabel(_text("số mẫu k", "number of samples, k"))
     ax.set_ylabel("EA (%)")
     ax.set_ylim(min(ea) - 3, tran + 2.2)
-    ax.set_title("Bỏ phiếu trước lượt sửa, trong phạm vi K=1…5")
+    ax.set_title(_text("Bỏ phiếu trước lượt sửa, trong phạm vi K=1…5",
+                       "Voting before repair, within K=1…5"))
     ax.legend(loc="lower right", fontsize=8)
     _ghi(fig, ra, "03_sample_count.png")
 
 
 # ═══════════════════ 4. ACE: nội dung vs cơ chế truy hồi ═══════════════════
 def hinh_ace(nac, meta, ra):
-    bo = [("prompt cơ bản", "01_basic", "05c_ace_basic_random_base", "05c_ace_basic_base"),
-          ("prompt đầy đủ", "04_selfeval_base", "05_ace_random_base", "05_ace_base")]
+    bo = [(_text("prompt cơ bản", "basic prompt"), "01_basic_prompt", "05_basic_ace_random_control", "05_basic_ace"),
+          (_text("prompt đầy đủ", "engineered prompt"), "04_self_evaluation", "05_ace_random_control", "05_ace")]
     bo = [b for b in bo if all(x in nac for x in b[1:])]
     if not bo:
         return
@@ -194,8 +219,8 @@ def hinh_ace(nac, meta, ra):
         tr.append(mcnemar(nac[ran], nac[ace])[0])
     x = range(len(nh))
     w = 0.34
-    ax1.bar([i - w / 2 for i in x], nd, w, color=XANH, label="nội dung playbook")
-    ax1.bar([i + w / 2 for i in x], tr, w, color=XAM, label="cơ chế truy hồi")
+    ax1.bar([i - w / 2 for i in x], nd, w, color=XANH, label=_text("nội dung playbook", "playbook content"))
+    ax1.bar([i + w / 2 for i in x], tr, w, color=XAM, label=_text("cơ chế truy hồi", "retrieval"))
     for i, (a, b) in enumerate(zip(nd, tr)):
         ax1.text(i - w / 2, a + (0.5 if a >= 0 else -1.4), f"{a:+.2f}",
                  ha="center", fontsize=8, fontweight="bold")
@@ -203,31 +228,38 @@ def hinh_ace(nac, meta, ra):
     ax1.axhline(0, color="#333", lw=0.9)
     ax1.set_xticks(list(x))
     ax1.set_xticklabels(nh)
-    ax1.set_ylabel("Δ EA (điểm)")
-    ax1.set_title("ACE: nội dung học được và cơ chế truy hồi")
+    ax1.set_ylabel(_text("Δ EA (điểm)", "Δ EA (percentage points)"))
+    ax1.set_title(_text("ACE: nội dung học được và cơ chế truy hồi", "ACE: learned content and retrieval"))
     ax1.legend(fontsize=8, loc="upper right")
+    ax1.set_ylim(min(nd + tr + [0]) - 2.5, max(nd + tr + [0]) + 2.5)
 
-    for ten, f, mau in (("prompt cơ bản", "05c_ace_basic_base", XANH),
-                        ("prompt đầy đủ", "05_ace_base", XAM)):
+    for ten, f, mau in ((_text("prompt cơ bản", "basic prompt"), "05_basic_ace", XANH),
+                        (_text("prompt đầy đủ", "engineered prompt"), "05_ace", XAM)):
         if f not in meta:
             continue
         el = meta[f].get("eval_log") or []
         v = [e.get("composite", 0) for e in el]
-        ax2.plot(range(len(v)), v, "o-", color=mau, lw=1.9, ms=5, label=ten)
-    ax2.set_xlabel("mốc đo trên tập dev (mỗi 5 vòng)")
-    ax2.set_ylabel("điểm tổng hợp 0,6·EA + 0,4·PA")
-    ax2.set_title("Đường học: tăng đơn điệu hay dao động")
+        rounds = [e.get("round", i) + 1 for i, e in enumerate(el)]
+        ax2.plot(rounds, v, "o-", color=mau, lw=1.9, ms=5, label=ten)
+        ax2.set_xticks(rounds)
+    ax2.set_xlabel(_text("số vòng đã hoàn thành (0 = playbook rỗng)",
+                         "completed rounds (0 = empty playbook)"))
+    ax2.set_ylabel(_text("điểm tổng hợp 0,6·EA + 0,4·PA", "composite score: 0.6·EA + 0.4·PA"))
+    ax2.set_title(_text("Đường học: tăng đơn điệu hay dao động", "Development learning curves"))
     ax2.legend(fontsize=8, loc="lower right")
     _ghi(fig, ra, "04_context_engineering.png")
 
 
 # ══════════════════════════ 5. phân loại lỗi ══════════════════════════
 def hinh_loi(meta, ra):
-    thu_tu = [s for s in ("02_prompt_eng", "03_sft", "04_selfeval_base", "05_ace_base",
-                          "08_tu_nhat_quan", "09_vidu_dong", "10_bo_chon") if s in meta]
-    nhan = {"dung_phep_sai_so_lieu": "đúng phép, sai số liệu", "thua_buoc": "thừa bước",
-            "thieu_buoc": "thiếu bước", "dung_so_buoc_sai_phep": "đúng số bước, sai phép",
-            "lam_dung_table": "lạm dụng table_*", "bo_qua_table": "bỏ qua table_*"}
+    thu_tu = [s for s in ("02_engineered_prompt", "03_sft", "04_self_evaluation", "05_ace",
+                          "08_self_consistency", "09_example_retrieval", "10_candidate_selection") if s in meta]
+    nhan = {"dung_phep_sai_so_lieu": _text("đúng phép, sai số liệu", "correct operations, wrong values"),
+            "thua_buoc": _text("thừa bước", "extra steps"),
+            "thieu_buoc": _text("thiếu bước", "missing steps"),
+            "dung_so_buoc_sai_phep": _text("đúng số bước, sai phép", "correct step count, wrong operations"),
+            "lam_dung_table": _text("lạm dụng table_*", "overuse of table_*"),
+            "bo_qua_table": _text("bỏ qua table_*", "omitted table_*")}
     mau = {"dung_phep_sai_so_lieu": DO, "thua_buoc": CAM, "thieu_buoc": TIM,
            "dung_so_buoc_sai_phep": XANH, "lam_dung_table": "#7fa8c9",
            "bo_qua_table": XAM}
@@ -244,8 +276,9 @@ def hinh_loi(meta, ra):
         ax.text(i, t + 0.5, f"{t:.1f}", ha="center", fontsize=8, fontweight="bold")
     ax.set_xticks(range(len(thu_tu)))
     ax.set_xticklabels([s.split("_")[0] for s in thu_tu])
-    ax.set_ylabel("% tổng số mẫu")
-    ax.set_title("Phân nhóm sai khác chương trình qua các cấu hình")
+    ax.set_ylabel(_text("% tổng số mẫu", "% of all questions"))
+    ax.set_title(_text("Phân nhóm sai khác chương trình qua các cấu hình",
+                       "Structural program-error categories by configuration"))
     ax.legend(fontsize=7.6, ncol=2, loc="upper right")
     ax.set_ylim(0, max(duoi) * 1.32)
     _ghi(fig, ra, "05_error_analysis.png")
@@ -254,9 +287,9 @@ def hinh_loi(meta, ra):
 # ═════════════════════════════ 6. bộ chọn ═════════════════════════════
 def hinh_bo_chon(nac, ra):
     from vinumqa import pipeline
-    if "09_vidu_dong" not in nac or "10_bo_chon" not in nac:
+    if "09_example_retrieval" not in nac or "10_candidate_selection" not in nac:
         return
-    r9, r10 = nac["09_vidu_dong"], nac["10_bo_chon"]
+    r9, r10 = nac["09_example_retrieval"], nac["10_candidate_selection"]
     uv = [pipeline.nhom_ung_vien(r) for r in r9]
     can = [i for i, u in enumerate(uv) if len(u) >= 2]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 4.0),
@@ -268,9 +301,9 @@ def hinh_bo_chon(nac, ra):
             color=[XAM if k < 2 else XANH for k in ks], width=0.62)
     for i, k in enumerate(ks):
         ax1.text(i, c[k] + 6, str(c[k]), ha="center", fontsize=8, fontweight="bold")
-    ax1.set_xlabel("số giá trị phân biệt trong 5 mẫu")
-    ax1.set_ylabel("số câu")
-    ax1.set_title("Ba phần tư số câu không có gì để chọn")
+    ax1.set_xlabel(_text("số giá trị phân biệt trong 5 mẫu", "distinct executed values in 5 samples"))
+    ax1.set_ylabel(_text("số câu", "questions"))
+    ax1.set_title(_text("Ba phần tư số câu không có gì để chọn", "Most questions need no selection"))
     ax1.set_ylim(0, max(c.values()) * 1.18)
 
     dat = [sum(r9[i]["ea"] for i in can) / len(can) * 100,
@@ -280,23 +313,31 @@ def hinh_bo_chon(nac, ra):
     for i, v in enumerate(dat):
         ax2.text(i, v + 1.4, f"{v:.1f}%", ha="center", fontsize=9, fontweight="bold")
     ax2.set_xticks(range(3))
-    ax2.set_xticklabels(["bỏ phiếu\ntheo số đông", "bộ chọn\n(model tự chấm)",
-                         "trần\n(có mẫu đúng)"], fontsize=8.5)
+    ax2.set_xticklabels(_text(["bỏ phiếu\ntheo số đông", "bộ chọn\n(model tự chấm)",
+                               "trần\n(có mẫu đúng)"],
+                              ["value-based\nvoting", "model-based\nselector",
+                               "ceiling\n(correct candidate exists)"]), fontsize=8.5)
     ax2.set_ylabel("EA (%)")
     ax2.set_ylim(0, 92)
-    ax2.set_title(f"Trên {len(can)} câu có nhiều hơn một đáp án")
+    ax2.set_title(_text(f"Trên {len(can)} câu có nhiều hơn một đáp án",
+                        f"{len(can)} questions with multiple candidates"))
     lap = (dat[1] - dat[0]) / (dat[2] - dat[0]) * 100
-    ax2.text(0.5, 0.06, f"lấp {lap:.0f} % khoảng cách tới trần",
+    ax2.text(0.5, 0.06, _text(f"lấp {lap:.0f} % khoảng cách tới trần",
+                             f"closes {lap:.0f}% of the gap to the ceiling"),
              transform=ax2.transAxes, ha="center", fontsize=8.5, color="#444")
     _ghi(fig, ra, "06_candidate_selection.png")
 
 
 def main():
+    global LANGUAGE
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", default=os.path.join(GOC, "results", "stages"))
     ap.add_argument("--output", default=os.path.join(GOC, "docs", "figures"))
+    ap.add_argument("--language", choices=("en", "vi"), default="vi",
+                    help="figure-label language (default: vi)")
     a = ap.parse_args()
+    LANGUAGE = a.language
     if not os.path.isdir(a.source):
         print(f"Không thấy {a.source} — cần thư mục nấc đã chạy.")
         return 1

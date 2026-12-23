@@ -1,55 +1,65 @@
-# ViNumQA · Suy luận số học trên báo cáo tài chính tiếng Việt
+# ViNumQA
 
-[![Kiểm thử](https://github.com/ThanhDatVN/vinumqa-numerical-reasoning/actions/workflows/tests.yml/badge.svg)](https://github.com/ThanhDatVN/vinumqa-numerical-reasoning/actions/workflows/tests.yml)
-[![Giấy phép MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+**Numerical reasoning over Vietnamese financial reports**
 
-Nghiên cứu thực nghiệm với **Qwen3-8B** trên bài toán hỏi–đáp tài chính có bảng biểu.
-Mô hình sinh một **chương trình DSL**; bộ thực thi tính đáp án và chấm độ chính xác.
-Dự án so sánh thiết kế prompt, tinh chỉnh có giám sát (SFT), tự đánh giá,
-Agentic Context Engineering (ACE), lấy mẫu nhiều lời giải và chọn ứng viên.
+**English** · [Tiếng Việt](README.vi.md)
 
-**Tác giả dự án:** [ThanhDatVN](https://github.com/ThanhDatVN)<br>
-**Dữ liệu:** 2.993 train · 584 valid · 497 test<br>
-**Kết quả tốt nhất đã lưu:** EA **79,28%** · PA_strict **73,64%** trên test.
+[![Tests](https://github.com/ThanhDatVN/vinumqa-numerical-reasoning/actions/workflows/tests.yml/badge.svg)](https://github.com/ThanhDatVN/vinumqa-numerical-reasoning/actions/workflows/tests.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Bắt đầu](#bắt-đầu-trên-cpu) · [Kết quả](#kết-quả-chính) ·
-[Notebook](notebooks/README.md) · [Phương pháp](docs/methodology.md) ·
-[Tái lập](docs/reproduction.md) · [Mã nguồn](vinumqa/README.md)
+An empirical study of **Qwen3-8B** for financial question answering over text and
+tables. The model generates an **executable DSL program**; a shared executor
+computes the answer and evaluates its correctness.
 
-## Bài toán và cách tiếp cận
+The experiments compare prompt engineering, supervised fine-tuning (SFT),
+self-evaluation, Agentic Context Engineering (ACE), sampling multiple solutions,
+example retrieval and model-based candidate selection.
 
-Đầu vào gồm câu hỏi, bảng số liệu và văn bản xung quanh bảng. Đầu ra gồm các phép
-toán nối nhau qua tham chiếu `#N`, ví dụ:
+| Model | Dataset splits | Best stored test result |
+| --- | --- | --- |
+| Qwen3-8B · 4-bit · vLLM | 2,993 train · 584 validation · 497 test | **EA 79.28% · PA_strict 73.64%** |
+
+**Project author:** [ThanhDatVN](https://github.com/ThanhDatVN)
+
+[Quick start](#quick-start-on-cpu) · [Results](#main-results) ·
+[Notebooks](notebooks/README.md) · [Methodology](docs/methodology.md) ·
+[Reproduction](docs/reproduction.md) · [Source guide](vinumqa/README.md)
+
+## Task and approach
+
+Each input contains a Vietnamese question, a table and the surrounding financial
+text. The output is a sequence of operations connected through `#N` references:
 
 ```text
 program: subtract(19296, 18511), divide(#0, 18511)
 answer: 0.0424
 ```
 
-DSL hỗ trợ `add`, `subtract`, `multiply`, `divide`, `exp`, `greater` và bốn phép
-đọc theo nhãn hàng: `table_max`, `table_min`, `table_sum`, `table_average`.
+The DSL supports `add`, `subtract`, `multiply`, `divide`, `exp`, `greater` and
+four row-based table operations: `table_max`, `table_min`, `table_sum`,
+`table_average`.
 
 ```mermaid
 flowchart LR
-    A[Câu hỏi + bảng + văn bản] --> B[Dựng prompt]
-    B --> C[Qwen3-8B sinh chương trình]
-    C --> D[Thực thi DSL]
-    D --> E[Đáp án số]
-    E --> F[Chấm EA và PA]
+    A[Question + table + text] --> B[Build prompt]
+    B --> C[Qwen3-8B generates a program]
+    C --> D[Execute DSL]
+    D --> E[Computed answer]
+    E --> F[Evaluate EA and PA]
 ```
 
-| Thước đo | Ý nghĩa |
+| Metric | Definition |
 | --- | --- |
-| **EA** | So sánh giá trị thực thi với đáp án vàng; thước đo chính |
-| **PA_strict** | So sánh chương trình sau chuẩn hóa chặt |
-| **PA_loose** | Một quy tắc chuẩn hóa khác để đối chiếu mốc tham chiếu cũ |
+| **EA** | Compare the executed value with the gold answer; the primary metric |
+| **PA_strict** | Compare programs after strict normalization |
+| **PA_loose** | A separate normalization rule used for historical baseline comparisons |
 
-PA_loose không nhất thiết cao hơn PA_strict vì hai quy tắc chuẩn hóa khác nhau.
-Xem định nghĩa trong [`vinumqa/dsl.py`](vinumqa/dsl.py).
+PA_loose can be lower than PA_strict because the two rules differ. See
+[`vinumqa/dsl.py`](vinumqa/dsl.py) for the definitions.
 
-## Bắt đầu trên CPU
+## Quick start on CPU
 
-Chạy từ thư mục gốc của repository, với Python 3.11 trở lên:
+Use Python 3.11 or newer and run commands from the repository root:
 
 ```bash
 git clone https://github.com/ThanhDatVN/vinumqa-numerical-reasoning.git
@@ -57,110 +67,118 @@ cd vinumqa-numerical-reasoning
 python -m venv .venv
 ```
 
-Kích hoạt môi trường bằng `source .venv/bin/activate` trên Linux/macOS hoặc
-`.venv\Scripts\Activate.ps1` trên PowerShell, rồi chạy:
+Activate the environment with `source .venv/bin/activate` on Linux/macOS or
+`.venv\Scripts\Activate.ps1` in PowerShell. In PowerShell, also run
+`$env:PYTHONUTF8 = "1"` to display Vietnamese output correctly. Then run:
 
 ```bash
 python -m pip install -r requirements.txt
 python -m pytest tests/ -q
 python tools/validate_project.py --full
-python tools/generate_figures.py --output outputs/figures
+python tools/generate_figures.py --language en --output outputs/figures
 python tools/rebuild_report.py --output outputs/report
 ```
 
-Hai lệnh cuối dựng sáu hình và báo cáo tổng hợp từ **13 cấu hình đã lưu** trong
-[`results/stages/`](results/stages/).
-Các bước này không cần GPU, tải mô hình hay khóa API. Môi trường dựng hình khác phiên
-bản có thể tạo ảnh khác byte; số liệu đầu vào vẫn giữ nguyên.
+The last two commands rebuild six figures and the aggregate report from
+**13 stored configurations** in [`results/stages/`](results/stages/). They require
+no GPU, model download or API key. Image bytes can differ across plotting-library
+and font versions.
 
-Để chạy lại suy luận và huấn luyện trên GPU, xem [hướng dẫn tái lập](docs/reproduction.md).
+For GPU inference and training, see the [reproduction guide](docs/reproduction.md).
 
-## Kết quả chính
+## Main results
 
-Tất cả cấu hình dưới đây chấm trên cùng 497 câu. EA và PA tính bằng phần trăm;
-`Δ EA` tính bằng **điểm phần trăm so với cấu hình cha**, không phải dòng liền trước.
+All configurations use the same 497 test questions. EA and PA are percentages;
+`Δ EA` is measured in **percentage points against the parent configuration**,
+rather than the preceding table row.
 
-| Mã cấu hình | Thay đổi | Cấu hình cha | EA (%) | PA_strict (%) | Δ EA |
+| Configuration | Change | Parent | EA (%) | PA_strict (%) | Δ EA |
 | --- | --- | --- | ---: | ---: | ---: |
-| `01_basic` | Prompt cơ bản | — | 43,46 | 40,44 | — |
-| `02_prompt_eng` | Hướng dẫn và ví dụ cố định | `01_basic` | 68,01 | 63,98 | +24,55 |
-| `03_sft` | SFT với LoRA | `02_prompt_eng` | 70,02 | 64,19 | +2,01 |
-| `04_selfeval_base` | Tự đánh giá ở lượt hai | `02_prompt_eng` | 69,82 | 63,58 | +1,81 |
-| `05_ace_base` | Thêm playbook ACE | `04_selfeval_base` | 69,82 | 64,39 | 0,00 |
-| `08_tu_nhat_quan` | K=5, nhiệt độ 0,7 và sửa khi lỗi | `02_prompt_eng` | 73,24 | 67,81 | +5,23 |
-| `09_vidu_dong` | Thay ví dụ cố định bằng truy hồi BM25 | `08_tu_nhat_quan` | 77,87 | 72,43 | +4,63 |
-| **`10_bo_chon`** | **Mô hình chọn giữa các ứng viên** | `09_vidu_dong` | **79,28** | **73,64** | **+1,41** |
+| `01_basic_prompt` | Basic prompt | — | 43.46 | 40.44 | — |
+| `02_engineered_prompt` | Instructions and fixed examples | `01_basic_prompt` | 68.01 | 63.98 | +24.55 |
+| `03_sft` | SFT with LoRA | `02_engineered_prompt` | 70.02 | 64.19 | +2.01 |
+| `04_self_evaluation` | Second-pass self-evaluation | `02_engineered_prompt` | 69.82 | 63.58 | +1.81 |
+| `05_ace` | Add an ACE playbook | `04_self_evaluation` | 69.82 | 64.39 | 0.00 |
+| `08_self_consistency` | K=5, temperature 0.7 and error repair | `02_engineered_prompt` | 73.24 | 67.81 | +5.23 |
+| `09_example_retrieval` | Replace fixed examples with BM25 retrieval | `08_self_consistency` | 77.87 | 72.43 | +4.63 |
+| **`10_candidate_selection`** | **Model-based candidate selection** | `09_example_retrieval` | **79.28** | **73.64** | **+1.41** |
 
-![Kết quả theo cấu hình và quan hệ so sánh](docs/figures/01_experiment_tree.png)
+![Results by configuration and comparison parent](docs/figures/en/01_experiment_tree.png)
 
-**Cách đọc:** thiết kế prompt cho mức tăng lớn nhất trong các phép so sánh đã chạy.
-Lấy mẫu nhiều lời giải và truy hồi ví dụ tiếp tục nâng EA. Mức tăng riêng của SFT,
-tự đánh giá và bộ chọn chưa đạt ý nghĩa thống kê ở ngưỡng 0,05.
-Các phép kiểm định hiện chưa hiệu chỉnh cho so sánh nhiều lần.
+**Interpretation.** Prompt engineering produces the largest measured gain.
+Multiple-solution sampling and example retrieval improve EA further. The
+individual gains from SFT, self-evaluation and candidate selection do not reach
+statistical significance at 0.05. Tests have not been adjusted for multiple
+comparisons.
 
-Mức tăng **+5,23** là hiệu ứng của cả cấu hình K=5, tăng nhiệt độ và sửa khi lỗi;
-không thể quy riêng toàn bộ cho bỏ phiếu. Mức tăng **+4,63** đồng thời thay đổi cách
-chọn ví dụ và số ví dụ (2 → 3).
+The **+5.23** gain combines K=5, a higher temperature and error repair; it does not
+isolate voting alone. The **+4.63** gain changes both example selection and the
+number of examples, from two to three.
 
-Xem [bảng đầy đủ, đối chứng, khoảng tin cậy và chi phí](docs/results.md),
-[CSV chỉ số](results/metrics.csv) và [CSV kiểm định](results/statistical_tests.csv).
+See the [full results and controls](docs/results.md),
+[metrics CSV](results/metrics.csv) and [statistical tests CSV](results/statistical_tests.csv).
 
-## Cấu trúc dự án
+## Repository guide
 
 ```text
 .
-├── README.md               Tổng quan, bắt đầu nhanh, kết quả chính
-├── CITATION.cff            Thông tin trích dẫn dự án
-├── requirements.txt        Gói cần cho kiểm thử và phân tích trên CPU
-├── vinumqa/                Thư viện: dữ liệu, DSL, prompt, pipeline, SFT, ACE, thống kê
-├── notebooks/              10 notebook, đánh số liên tục 00–09
-├── data/                   Dữ liệu ViNumQA và mô tả cấu trúc
-├── results/                Kết quả từng mẫu, metadata, playbook và báo cáo đã lưu
-├── docs/                   Phương pháp, kết quả chi tiết, hướng dẫn và hình
-├── tools/                  Kiểm tra dự án, chạy thử notebook và dựng hình
-├── tests/                  Kiểm thử thư viện và hồi quy trên dữ liệu thật
-└── .github/workflows/      Kiểm tra tự động trên GitHub Actions
+├── README.md / README.vi.md   English and Vietnamese overviews
+├── CITATION.cff              Project citation
+├── requirements.txt          CPU testing and analysis dependencies
+├── vinumqa/                  Data, DSL, prompts, pipeline, SFT, ACE and statistics
+├── notebooks/                10 notebooks in reading order, 00–09
+├── data/                     ViNumQA splits and schema documentation
+├── results/                  Predictions, metadata, playbooks and reports
+├── docs/                     Methodology, detailed results, guides and figures
+├── tools/                    Validation, notebook smoke tests and report generation
+├── tests/                    Library tests and real-data regression checks
+└── .github/workflows/        GitHub Actions checks
 ```
 
-Tên file dùng tiếng Anh dạng `snake_case`; tài liệu và phần giải thích dùng tiếng Việt
-có dấu. Mã cấu hình thí nghiệm và các khóa dữ liệu lịch sử được giữ để đọc lại kết quả
-cũ. **Số notebook chỉ thứ tự trình bày; mã cấu hình chỉ kết quả thí nghiệm.**
+Documentation is available in **English (`*.md`)** and **Vietnamese (`*.vi.md`)**,
+with a language switch at the top of each page. Filenames use English `snake_case`.
+Result files use descriptive English configuration IDs. The
+[name migration guide](docs/stage_names.md) maps previous IDs to current names;
+the loader can still read existing outputs saved under the old names.
+Data keys and Vietnamese experiment text retain their original representation.
+**Notebook numbers describe reading order; configuration IDs identify results.**
 
-## Lộ trình notebook
+## Notebook roadmap
 
-| Notebook | Nội dung | Môi trường |
+| Notebook | Purpose | Runtime |
 | --- | --- | --- |
-| [`00_data_audit`](notebooks/00_data_audit.ipynb) | Kiểm tra dữ liệu và nhãn | CPU |
-| [`01_baseline_basic`](notebooks/01_baseline_basic.ipynb) | Prompt cơ bản | GPU |
-| [`02_prompt_engineering`](notebooks/02_prompt_engineering.ipynb) | Prompt có hướng dẫn và ví dụ | GPU |
-| [`03_sft_qwen3`](notebooks/03_sft_qwen3.ipynb) | Dựng dữ liệu SFT, huấn luyện, đánh giá | GPU |
-| [`04_self_evaluation`](notebooks/04_self_evaluation.ipynb) | Tự kiểm tra lời giải | GPU |
-| [`05_ace`](notebooks/05_ace.ipynb) | Học playbook và chạy đối chứng | GPU + API Reflector |
-| [`06_combination`](notebooks/06_combination.ipynb) | Ma trận tự đánh giá × ACE | GPU |
-| [`07_sampling_and_retrieval`](notebooks/07_sampling_and_retrieval.ipynb) | K=5, sửa lỗi, truy hồi ví dụ | GPU |
-| [`08_candidate_selection`](notebooks/08_candidate_selection.ipynb) | Chọn từ các ứng viên đã lưu | GPU |
-| [`09_final_report`](notebooks/09_final_report.ipynb) | Tổng hợp và kiểm định | CPU |
+| [`00_data_audit`](notebooks/00_data_audit.ipynb) | Inspect data and gold labels | CPU |
+| [`01_baseline_basic`](notebooks/01_baseline_basic.ipynb) | Basic prompt | GPU |
+| [`02_prompt_engineering`](notebooks/02_prompt_engineering.ipynb) | Instructions and examples | GPU |
+| [`03_sft_qwen3`](notebooks/03_sft_qwen3.ipynb) | Build SFT data, train and evaluate | GPU |
+| [`04_self_evaluation`](notebooks/04_self_evaluation.ipynb) | Review generated solutions | GPU |
+| [`05_ace`](notebooks/05_ace.ipynb) | Learn playbooks and run controls | GPU + Reflector API |
+| [`06_combination`](notebooks/06_combination.ipynb) | Self-evaluation × ACE matrix | GPU |
+| [`07_sampling_and_retrieval`](notebooks/07_sampling_and_retrieval.ipynb) | K=5, repair and example retrieval | GPU |
+| [`08_candidate_selection`](notebooks/08_candidate_selection.ipynb) | Select among stored candidates | GPU |
+| [`09_final_report`](notebooks/09_final_report.ipynb) | Aggregate results and run paired tests | CPU |
 
-Quan hệ phụ thuộc, liên kết Colab và mã kết quả đầu ra nằm trong
-[`notebooks/README.md`](notebooks/README.md).
+Dependencies, output IDs and Colab links are listed in the
+[notebook guide](notebooks/README.md).
 
-## Giới hạn của nghiên cứu
+## Research limitations
 
-- **Tính độc lập của test:** một số quy tắc prompt dựa trên thống kê nhãn của cả
-  train, valid và test. Kết quả hiện tại mang tính thăm dò; cần tập đánh giá chưa từng
-  được dùng để thiết kế prompt trước khi khẳng định khả năng khái quát.
-- **Độ bất định:** mỗi cấu hình chỉ có một lượt chạy được lưu trên 497 câu. Khoảng tin
-  cậy theo mẫu chưa đo biến thiên giữa nhiều seed hoặc nhiều lần chạy mô hình.
-- **Phần cứng:** các kết quả đã lưu dùng A100-40GB. Cùng seed và tham số vẫn có thể
-  sinh khác khi đổi môi trường, cách chia lô hoặc kernel GPU.
-- **Chi phí ngoài:** ACE dùng `gpt-4o-mini` qua API cho Reflector. Thời gian suy luận
-  trong bảng không bao gồm toàn bộ chi phí huấn luyện, học playbook và API.
-- **Phân tích lỗi:** nhãn lỗi tự động dựa trên cấu trúc chương trình là dấu hiệu chẩn
-  đoán; cần kiểm tra thủ công để xác nhận nguyên nhân lấy sai số liệu.
+- **Test independence:** some prompt rules were informed by gold-label statistics
+  from train, validation and test. These are exploratory results; independent
+  generalization claims require an evaluation set unused during prompt design.
+- **Uncertainty:** one stored run per configuration on 497 questions. Confidence
+  intervals over questions do not measure variation across seeds or model runs.
+- **Hardware:** stored runs use A100-40GB. Environment, batching and GPU kernels
+  can change generated outputs even with the same seed and parameters.
+- **External costs:** ACE uses `gpt-4o-mini` through an API for reflection.
+  Inference timings exclude the full costs of SFT, playbook learning and API use.
+- **Error analysis:** structural error labels are diagnostic indicators;
+  manually reviewed annotations are needed to establish causes such as incorrect
+  table-cell selection.
 
-## Trích dẫn và giấy phép
+## Citation and license
 
-Thông tin trích dẫn nằm trong [`CITATION.cff`](CITATION.cff). Phần mềm được phân phối
-theo [MIT](LICENSE), giữ thông báo bản quyền có sẵn từ nguồn kế thừa.
-Thông tin về dữ liệu và tư liệu gốc được ghi riêng trong
-[`data/README.md`](data/README.md) và [nguồn tham khảo](docs/references.md).
+Use [`CITATION.cff`](CITATION.cff) to cite this project. Software is distributed
+under [MIT](LICENSE), preserving the inherited copyright notice. Dataset and
+source provenance are documented separately in the [data guide](data/README.md)
+and [references](docs/references.md).

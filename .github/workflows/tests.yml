@@ -36,4 +36,6 @@ jobs:
 
       - run: python tools/generate_figures.py --output outputs/figures
 
+      - run: python tools/generate_figures.py --language en --output outputs/figures_en
+
       - run: python tools/rebuild_report.py --output outputs/report

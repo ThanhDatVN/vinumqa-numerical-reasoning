@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "previous_revision": "c3f8ecd1e56d2fff005234fb300dc5fe9d34aaf7",
+  "note": "Prediction files were renamed without changing their bytes. Metadata stage references use canonical names. Archived reports retain historical identifiers.",
+  "stages": {
+    "01_basic": {
+      "canonical": "01_basic_prompt",
+      "prediction_sha256": "44cdac593fe6ea42a8df4698b534921d4ded39331c36b9d280933404b0059c58"
+    },
+    "02_prompt_eng": {
+      "canonical": "02_engineered_prompt",
+      "prediction_sha256": "fc7f7f7d742e9d0bbbf5698e855793035777bcff0047353b39f882375c041149"
+    },
+    "03_sft": {
+      "canonical": "03_sft",
+      "prediction_sha256": "72978ab3666df002a1b03b02cdfedb2017eac346bdca9ac57cceab89c97ce213"
+    },
+    "04_selfeval_base": {
+      "canonical": "04_self_evaluation",
+      "prediction_sha256": "1028c52dc8f37150833f3e412c119676797ef3da0d85feb1c82d793892b52b19"
+    },
+    "04_selfeval_base_moi": {
+      "canonical": "04_self_evaluation_sampling",
+      "prediction_sha256": "bb31c4a967cd3653edec1dff7f2c068fa3be2d49cc00e5bb969ad4d2d49ff1d4"
+    },
+    "05_ace_base": {
+      "canonical": "05_ace",
+      "prediction_sha256": "9599b845b059499e501c6871980f1ef24ce7d384cf7044b392cb865ad65cab8a"
+    },
+    "05_ace_random_base": {
+      "canonical": "05_ace_random_control",
+      "prediction_sha256": "4baf0f6fd647223e06cd8d419f1c7b7c255b8d0c08d74b79f3b90fd4ac3edaee"
+    },
+    "05c_ace_basic_base": {
+      "canonical": "05_basic_ace",
+      "prediction_sha256": "5d3dd837e1b0051c677de21fb40b90355462dbbedcf15b15bfc921f514ce1357"
+    },
+    "05c_ace_basic_random_base": {
+      "canonical": "05_basic_ace_random_control",
+      "prediction_sha256": "8bc43f14dd87697e9fc6d78d42632fa176fade82539eb9d1b370f47375093436"
+    },
+    "06_comb_E_A": {
+      "canonical": "06_prompt_ace",
+      "prediction_sha256": "e26efff5439fbee25e3081f4de7b575a44970a2e78dc49590d113bb6741045df"
+    },
+    "08_tu_nhat_quan": {
+      "canonical": "08_self_consistency",
+      "prediction_sha256": "f226b47a5b69b3bc9f427588756098ec487c89f912fc885afb347edc94a693d5"
+    },
+    "09_vidu_dong": {
+      "canonical": "09_example_retrieval",
+      "prediction_sha256": "e10c3259527539ea6df805e69a29793d0d50ef856722246fdf2f6c45aa93381f"
+    },
+    "10_bo_chon": {
+      "canonical": "10_candidate_selection",
+      "prediction_sha256": "aafb7912bc943c8f6188e6b6bbd204e99cdbc9a4377efbe929169dc1265becd2"
+    }
+  }
+}

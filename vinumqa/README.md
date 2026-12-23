@@ -1,76 +1,77 @@
-# Package `vinumqa`
+# The `vinumqa` library
 
-Lõi dùng chung của mười notebook trong [`../notebooks/`](../notebooks/). Tách thành
-package để không notebook nào giữ một bản sao riêng của executor rồi lệch nhau — độ
-chính xác báo cáo phụ thuộc trực tiếp vào việc mọi nấc chấm điểm bằng cùng một đoạn mã.
+**English** · [Tiếng Việt](README.vi.md)
 
-## Bố cục
+Shared logic for the ten [experiment notebooks](../notebooks/README.md).
+All configurations use the same executor and scoring code so their reported
+accuracies remain comparable.
 
-| module | nội dung |
+## Modules
+
+| Module | Responsibility |
 | --- | --- |
-| `dsl` | phân tích cú pháp + thực thi DSL, chấm EA/PA — **phần quyết định con số** |
-| `data` | nạp ViNumQA, lấy mẫu phân tầng, kiểm chất lượng nhãn vàng |
-| `prompts` | `PromptKit`: thang prompt lồng nhau + prompt cho self-eval, sửa lỗi, chọn |
-| `_prompt_text` | văn bản prompt gốc, chép nguyên văn — **không sửa** |
-| `pipeline` | `run_pipeline` dùng chung cho mọi nấc: sinh, bỏ phiếu, sửa lỗi, chọn, chấm |
-| `fewshot` | kho ví dụ truy hồi theo BM25, tự chứa, không cần embedding ngoài |
-| `sft` | dựng dữ liệu SFT bằng rejection sampling + cấu hình LoRA/TrainingArguments |
-| `stats` | McNemar chính xác theo cặp + khoảng tin cậy bootstrap |
-| `io_utils` | đọc/ghi kết quả từng nấc |
-| `ace/` | `clusters`, `playbook` (Embedder/Retriever/QualityGate/Curator), `reflector`, `trainer` |
+| `dsl` | Parse and execute DSL programs; compute EA and PA |
+| `data` | Load ViNumQA, sample strata and audit gold-label quality |
+| `prompts` | `PromptKit`: nested prompts plus self-evaluation, repair and selection prompts |
+| `_prompt_text` | Preserved reference prompt text |
+| `pipeline` | Shared generation, voting, repair, selection and scoring pipeline |
+| `fewshot` | Self-contained BM25 example retrieval |
+| `sft` | Rejection-sampling data and LoRA/TrainingArguments configuration |
+| `stats` | Exact paired McNemar tests and bootstrap confidence intervals |
+| `io_utils` | Read and write per-configuration results |
+| `stages` | Canonical English configuration IDs and legacy-file lookup |
+| `ace/` | Error clusters, playbooks, retrieval, quality gates, reflection and training |
 
-## Nguyên tắc thiết kế
+## Design principles
 
-**Mọi phần cần GPU nhận `generate_fn` tiêm từ ngoài vào.** `run_pipeline` và `AceTrainer`
-không biết mô hình được nạp bằng gì; notebook truyền vào một hàm nhận danh sách prompt
-và trả danh sách lời giải. Nhờ vậy toàn bộ package kiểm thử được trên CPU bằng mô hình
-giả. `tools/smoke_test_notebooks.py` chạy logic bảy notebook có bước sinh/huấn luyện;
-phần phân tích ma trận của notebook 06 được kiểm riêng trong `validate_project.py`.
+**Inject generation through `generate_fn`.** `run_pipeline` and `AceTrainer`
+receive a function that accepts prompts and returns model outputs. The library
+can therefore be tested with a fake generator on CPU.
+`tools/smoke_test_notebooks.py` exercises seven generation/training notebooks;
+the analysis part of notebook 06 is checked separately by `validate_project.py`.
 
-**Executor fail-closed.** `execute_program` trả `None` khi gặp chương trình không hợp lệ,
-`normalize_program_strict` trả `""`, `_day_phep` trả danh sách rỗng. Một nhãn vàng hỏng
-được phép làm sai một con số, không được phép làm hỏng cả lượt chạy sau khi GPU đã tiêu.
+**Fail closed on malformed programs.** `execute_program` returns `None` for an
+invalid program, `normalize_program_strict` returns `""`, and `_day_phep` returns
+an empty list. A malformed gold label should not terminate an entire run.
 
-**Mọi cơ chế chốt đáp án đều chỉ hỏi executor, không hỏi đáp án vàng.** Bỏ phiếu theo
-giá trị thực thi, lượt sửa khi chương trình bị từ chối, cổng bước hai — cả ba đều dùng
-được lúc suy luận thật.
+**Use executable evidence at inference time.** Voting, execution-error repair
+and the second-pass gate consult the executor rather than gold answers.
 
-**Lưu đủ để tính lại trên CPU.** Nấc dùng K mẫu ghi cả `cac_program` và `cac_gia_tri`,
-nên đường cong theo K, các luật bỏ phiếu thay thế, và nấc bộ chọn đều dựng lại được từ
-một lần chạy GPU duy nhất.
+**Store enough information for CPU analysis.** K-sample configurations retain
+`cac_program` and `cac_gia_tri`, enabling sample-count curves, alternative voting
+rules and candidate selection without regenerating the original solutions.
 
-## Dùng nhanh (CPU, không cần mô hình)
+## Quick example
+
+Run from the repository root after installing `requirements.txt`:
 
 ```python
 from vinumqa import data, dsl, pipeline
 from vinumqa.prompts import PromptKit
 
-tap = data.load_all("data")
+splits = data.load_all("data")
 prompt_kit = PromptKit()
-s = tap["test"][0]                      # nhãn vàng: add(30, 1) → 31.0
+sample = splits["test"][0]  # Gold program: add(30, 1) → 31.0
 
-# thực thi một chương trình DSL trên bảng của mẫu
-gt = dsl.execute_program(s["qa"]["program"], s["table"])        # 31.0
-
-# chấm điểm: EA so giá trị thực thi, PA so chương trình sau chuẩn hoá
-dsl.check_ea(gt, s["qa"]["exe_ans"])                            # True
-dsl.check_pa("add(1, 30)", s["qa"]["program"])                  # (True, True) — add giao hoán
-dsl.check_pa("subtract(30, 1)", s["qa"]["program"])             # (False, False)
+value = dsl.execute_program(sample["qa"]["program"], sample["table"])
+assert dsl.check_ea(value, sample["qa"]["exe_ans"])
+assert dsl.check_pa("add(1, 30)", sample["qa"]["program"]) == (True, True)
+assert dsl.check_pa("subtract(30, 1)", sample["qa"]["program"]) == (False, False)
 ```
 
-Chạy `run_pipeline` với mô hình giả:
+Exercise the pipeline with a fake generator:
 
 ```python
 def generate(prompts, sp=None, desc=None, batch_size=None):
     return ["```plaintext\nprogram: add(1, 2)\nanswer: 3\n```"] * len(prompts)
 
-rows = pipeline.run_pipeline(tap["test"][:5], prompt_kit, generate)
-pipeline.print_summary(pipeline.summarize(rows, "thử"))
+rows = pipeline.run_pipeline(splits["test"][:5], prompt_kit, generate)
+pipeline.print_summary(pipeline.summarize(rows, "example"))
 ```
 
-## Kiểm thử
+## Validation
 
 ```bash
 python -m pytest tests/ -q
-python tools/validate_project.py --full   # 9 nhóm kiểm tra toàn dự án
+python tools/validate_project.py --full
 ```

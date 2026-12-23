@@ -1,10 +1,10 @@
 {
- "stage": "05_ace_base",
+ "stage": "05_ace",
  "label": "Nấc 5 — + ACE (model gốc)",
  "stamp": "20260922_0319",
  "n": 497,
  "metrics": {
-  "label": "05_ace_base",
+  "label": "05_ace",
   "n": 497,
   "EA": 0.6982,
   "PA_strict": 0.6439,
@@ -320,7 +320,7 @@
  "prompt_level": "engineered",
  "self_eval": true,
  "base": "base",
- "prev_stage": "04_selfeval_base",
+ "prev_stage": "04_self_evaluation",
  "playbook": "## Chiến lược số học\n- [cl-00001] Khi cộng nhiều giá trị rời rạc, dùng add(a, b), add(#0, c) và đảm bảo quy đổi đơn vị nếu cần thiết. (h=36, harm=12)\n\n## Đọc bảng\n- [db-00001] Khi hỏi tỷ lệ phần trăm của một chỉ tiêu so với chỉ tiêu khác trong cùng một giai đoạn, dùng subtract(gia_tri_moi, gia_tri_cu), divide(#0, gia_tri_cu). (h=3, harm=0)\n- [db-00002] Khi hỏi tỷ suất lợi nhuận ròng, dùng divide(lai_rong, doanh_thu) để tính toán.\n- [db-00003] Khi hỏi tỷ lệ giữa hai đại lượng, dùng divide(tu_so, mau_so) với tu_so là giá trị cần tính và mau_so là tổng hoặc giá trị liên quan.\n- [db-00004] Khi hỏi chênh lệch tuyệt đối giữa hai giá trị, dùng subtract(gia_tri_moi, gia_tri_cu) mà không chia cho giá trị nào.\n- [db-00005] Khi tính trung bình của nhiều giá trị, dùng add(a, b), add(#0, c), divide(#n, số_lượng) để đảm bảo kết quả chính xác.\n\n## Sinh program\n- [sp-00001] Khi hỏi tỷ lệ phần trăm của một phần so với tổng, dùng divide(phan, tong) để tính toán. (h=2, harm=0)\n- [sp-00002] Khi hỏi giá trị lớn nhất của một chỉ tiêu trong bảng, dùng table_max(ten_chi_tieu, none). (h=1, harm=0)\n- [sp-00003] Khi hỏi TỶ LỆ tăng/giảm giữa hai kỳ, dùng subtract(gia_tri_moi, gia_tri_cu), divide(#0, gia_tri_cu) để tính toán. (h=4, harm=0)\n- [sp-00004] Khi tính trung bình của một chỉ tiêu trong bảng, dùng table_average(ten_chi_tieu, none).\n- [sp-00005] Khi hỏi tỷ lệ giữa hai giá trị, dùng divide(tu_so, mau_so) để tính toán.\n- [sp-00006] Khi hỏi chênh lệch giữa giá trị lớn nhất và nhỏ nhất của một chỉ tiêu trong bảng, dùng table_max(ten_chi_tieu, none), table_min(ten_chi_tieu, none), subtract(#0, #1).\n\n## Lỗi thường gặp\n\n## Mẹo ngữ cảnh\n",
  "n_bullets": 12,
  "tier1": [

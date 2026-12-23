@@ -23,11 +23,14 @@ def audit_repository() -> list[str]:
     from vinumqa import data, dsl, pipeline, stats
 
     errors = []
-    documents = [ROOT / 'README.md'] + [
+    documents = sorted(ROOT.glob('README*.md')) + [
         p for folder in ('docs', 'data', 'results', 'notebooks', 'vinumqa')
         for p in (ROOT / folder).rglob('*.md')]
     for path in documents:
         source = path.read_text(encoding='utf-8')
+        partner_name = path.name[:-6] + '.md' if path.name.endswith('.vi.md') else path.stem + '.vi.md'
+        if not path.with_name(partner_name).is_file() or f']({partner_name})' not in source:
+            errors.append(f'{path.relative_to(ROOT)}: thiếu bản dịch hoặc liên kết chuyển ngôn ngữ')
         for link in re.findall(r'!?\[[^\]]*\]\(([^\s)]+)\)', source):
             parsed = urlsplit(link)
             if parsed.scheme or parsed.netloc or not parsed.path:
@@ -61,6 +64,8 @@ def audit_repository() -> list[str]:
             errors.append(f'{stage}: thiếu metadata')
             continue
         meta = json.loads(meta_path.read_text(encoding='utf-8'))
+        if meta.get('stage') != stage:
+            errors.append(f'{stage}: tên trong metadata không khớp tên file')
         stages[stage], metadata[stage] = rows, meta
         if [r['id'] for r in rows] != ids:
             errors.append(f'{stage}: thiếu mẫu, thừa mẫu hoặc lệch thứ tự test')
@@ -95,7 +100,7 @@ def audit_repository() -> list[str]:
     # Một số dòng CSV so biến thể tính lại trên CPU, không có file stage riêng.
     derived_pairs = {}
     sampled = {}
-    for stage in ('08_tu_nhat_quan', '09_vidu_dong'):
+    for stage in ('08_self_consistency', '09_example_retrieval'):
         if stage not in stages:
             continue
         count = max(r.get('k_da_sinh') or 1 for r in stages[stage])
@@ -104,12 +109,12 @@ def audit_repository() -> list[str]:
         derived_pairs[f'self-consistency k=1→{count} [{stage}]'] = (
             sampled[stage, 1], sampled[stage, count])
     for count in (1, 5):
-        if all((stage, count) in sampled for stage in ('08_tu_nhat_quan', '09_vidu_dong')):
+        if all((stage, count) in sampled for stage in ('08_self_consistency', '09_example_retrieval')):
             derived_pairs[f'ví dụ truy hồi (k={count})'] = (
-                sampled['08_tu_nhat_quan', count], sampled['09_vidu_dong', count])
-    if '02_prompt_eng' in stages and ('08_tu_nhat_quan', 1) in sampled:
+                sampled['08_self_consistency', count], sampled['09_example_retrieval', count])
+    if '02_engineered_prompt' in stages and ('08_self_consistency', 1) in sampled:
         derived_pairs['nhiệt độ 0.1 → cao (k=1, cùng prompt)'] = (
-            stages['02_prompt_eng'], sampled['08_tu_nhat_quan', 1])
+            stages['02_engineered_prompt'], sampled['08_self_consistency', 1])
     gated = {}
     pairs = 0
     reported_pairs = set()
@@ -121,7 +126,7 @@ def audit_repository() -> list[str]:
                 reported_pairs.add((base, variant, key))
                 if base == 'trước' and variant == 'sau':
                     pair = derived_pairs.get(row['so_sanh'])
-                elif base in stages and variant.endswith('_cong'):
+                elif base in stages and variant.endswith('_gated'):
                     if base not in gated:
                         gated[base] = pipeline.ap_cong_buoc2(stages[base], samples)
                     pair = stages[base], gated[base]
@@ -143,10 +148,10 @@ def audit_repository() -> list[str]:
 
     # Chặn hồi quy dùng dòng liền kề làm mốc ở các chỗ rẽ nhánh, hoặc bỏ sót bộ chọn.
     expected_parents = {
-        '04_selfeval_base': '02_prompt_eng',
-        '06_comb_E_A': '02_prompt_eng',
-        '08_tu_nhat_quan': '02_prompt_eng',
-        '10_bo_chon': '09_vidu_dong',
+        '04_self_evaluation': '02_engineered_prompt',
+        '06_prompt_ace': '02_engineered_prompt',
+        '08_self_consistency': '02_engineered_prompt',
+        '10_candidate_selection': '09_example_retrieval',
     }
     report = json.loads((ROOT / 'notebooks/09_final_report.ipynb').read_text(encoding='utf-8'))
     parents = {}
@@ -165,6 +170,35 @@ def audit_repository() -> list[str]:
             for key in ('ea', 'pa_strict'):
                 if (parent, child, key) not in reported_pairs:
                     errors.append(f'CSV báo cáo: thiếu phép so {parent} → {child} [{key}]')
+
+    # Hai README phải báo cùng chỉ số và hiệu số so với đúng cấu hình cha.
+    for document in ROOT.glob('README*.md'):
+        for line in document.read_text(encoding='utf-8').splitlines():
+            if not line.startswith('|'):
+                continue
+            columns = [value.strip().strip('*').strip('`') for value in line.strip('|').split('|')]
+            if len(columns) != 6 or columns[0] not in metadata:
+                continue
+            stage, parent = columns[0], columns[2]
+            metrics = metadata[stage]['metrics']
+            for column, key in ((3, 'EA'), (4, 'PA_strict')):
+                if abs(float(columns[column].replace(',', '.')) - metrics[key] * 100) > 0.0051:
+                    errors.append(f'{document.name}: số liệu {key} không khớp {stage}')
+            if parent in metadata:
+                if stage not in parents or parents[stage][0] != parent:
+                    errors.append(f'{document.name}: mốc so sánh không khớp {stage}')
+                delta = (metrics['EA'] - metadata[parent]['metrics']['EA']) * 100
+                if abs(float(columns[5].replace(',', '.').replace('−', '-')) - delta) > 0.0051:
+                    errors.append(f'{document.name}: hiệu số EA không khớp {stage}')
+
+    from vinumqa.stages import STAGE_ALIASES
+    naming = json.loads((ROOT / 'results/stage_names.json').read_text(encoding='utf-8'))
+    if {old: info['canonical'] for old, info in naming['stages'].items()} != STAGE_ALIASES:
+        errors.append('Bảng tên cấu hình không khớp bộ nạp dữ liệu.')
+    for old, info in naming['stages'].items():
+        prediction = ROOT / 'results/stages' / (info['canonical'] + '.jsonl')
+        if not prediction.is_file() or hashlib.sha256(prediction.read_bytes()).hexdigest() != info['prediction_sha256']:
+            errors.append(f'Dự đoán thay đổi khi đổi tên cấu hình {old}.')
 
     provenance_path = ROOT / 'results/report_metadata.json'
     if not provenance_path.is_file():

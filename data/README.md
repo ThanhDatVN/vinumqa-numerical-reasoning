@@ -1,19 +1,23 @@
-# Dữ liệu ViNumQA
+# ViNumQA data
 
-Ba file JSON giữ nguyên dữ liệu đầu vào của các kết quả đã lưu:
+**English** · [Tiếng Việt](README.vi.md)
 
-| File | Số mẫu | Cách dùng trong dự án |
+These JSON files are the original inputs used for the stored experiment results.
+
+| File | Samples | Use in this project |
 | --- | ---: | --- |
-| [`train.json`](train.json) | 2.993 | Dữ liệu SFT, học playbook ACE, kho ví dụ truy hồi |
-| [`valid.json`](valid.json) | 584 | Kiểm tra nhãn; lấy 240 mẫu để chọn playbook ACE |
-| [`test.json`](test.json) | 497 | Chấm và so sánh các cấu hình thí nghiệm |
+| [`train.json`](train.json) | 2,993 | SFT data, ACE playbook learning and example retrieval |
+| [`valid.json`](valid.json) | 584 | Label audit and a 240-sample ACE development subset |
+| [`test.json`](test.json) | 497 | Evaluation and paired configuration comparisons |
 
-Tập dev 240 mẫu của ACE được lấy từ `valid.json` trong notebook 05. Valid đã tham gia
-chọn mô hình/ngữ cảnh, nên không phải một tập giữ kín có thể gộp vào test để tăng cỡ mẫu.
+Notebook 05 samples its 240-example development set from `valid.json`. Validation
+data participate in playbook selection and cannot be pooled with test data as a
+larger independent evaluation set.
 
-## Cấu trúc bản ghi
+## Record schema
 
-Mỗi file là một mảng JSON. Ví dụ rút gọn về hình dạng dữ liệu:
+Each file contains a JSON array. This abbreviated example keeps the Vietnamese
+question and context used by the task:
 
 ```json
 {
@@ -29,23 +33,23 @@ Mỗi file là một mảng JSON. Ví dụ rút gọn về hình dạng dữ li�
 }
 ```
 
-`exe_ans` có thể là chuỗi biểu diễn số; bảng và văn bản vẫn được giữ ở dạng gốc.
-Hàm `vinumqa.data.source_of` suy ra nhóm nguồn từ `id`; đây là quy ước phân nhóm của
-mã nguồn, không phải một trường nguồn đã được chú giải độc lập.
+`exe_ans` can be a numeric string. Table cells and surrounding text retain their
+original representation. `vinumqa.data.source_of` infers a source group from
+`id`; this is a code convention rather than an independently annotated field.
 
-## Chất lượng nhãn và phạm vi sử dụng
+## Label quality and evaluation scope
 
-Bộ lọc `is_noisy_gold` loại khỏi SFT và kho ví dụ 100 mẫu train có phép nhân 100 để
-biểu diễn phần trăm cùng 5 mẫu train có chương trình không thực thi được.
-Dữ liệu JSON gốc vẫn được giữ để kiểm tra và đối chiếu; không tự sửa nhãn vàng.
+`is_noisy_gold` excludes 100 training examples that multiply by 100 to express
+percentages and five examples with non-executable programs from SFT and the
+example store. Original JSON labels are preserved for inspection.
 
-Một số thống kê dùng để điều chỉnh prompt được tính trên cả ba tập. Vì thế cần một
-tập đánh giá mới, chưa dùng trong quá trình thiết kế, cho kết luận khái quát độc lập.
-Xem [phương pháp và giới hạn](../docs/methodology.md).
+Some statistics used to revise prompts were calculated across all three splits.
+Independent generalization claims therefore require a new evaluation set unused
+during design. See the [methodology](../docs/methodology.md).
 
-ViNumQA được giới thiệu trong [VLSP 2025 challenge: Numerical Reasoning Question and
-Answer](https://aclanthology.org/2025.vlsp-1.25/), kết hợp FinQA dịch sang tiếng Việt
-với câu hỏi từ báo cáo tài chính trong nước. Repository hiện chưa lưu hồ sơ đối chiếu
-checksum với một bản phát hành dữ liệu chính thức hoặc điều khoản riêng của bản phát
-hành đó. Không suy diễn giấy phép dữ liệu từ giấy phép phần mềm MIT ở thư mục gốc.
-Xem [hồ sơ nguồn](../docs/references.md).
+ViNumQA was introduced in [VLSP 2025 challenge: Numerical Reasoning Question and
+Answer](https://aclanthology.org/2025.vlsp-1.25/), combining Vietnamese translations
+of FinQA with questions from domestic financial reports. This repository does
+not contain a checksum manifest linking these JSON files to a specific official
+release or its separate data terms. The software's MIT license does not establish
+the dataset license. See the [provenance notes](../docs/references.md).

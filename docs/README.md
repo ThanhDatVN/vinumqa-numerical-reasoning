@@ -1,16 +1,23 @@
-# Tài liệu dự án
+# Documentation
 
-| Tài liệu | Nội dung |
-| --- | --- |
-| [Tổng quan](../README.md) | Bài toán, cài đặt nhanh, kết quả chính |
-| [Phương pháp](methodology.md) | Quan hệ giữa cấu hình, cơ chế, thước đo và kiểm định |
-| [Kết quả](results.md) | Bảng đầy đủ, đối chứng, phân tích và chi phí |
-| [Tái lập](reproduction.md) | Dựng hình trên CPU, chạy notebook trên Colab, kiểm tra mã |
-| [Nguồn tham khảo](references.md) | Xuất xứ tư liệu, mô hình và các thành phần kế thừa |
-| [Notebook](../notebooks/README.md) | Thứ tự, phụ thuộc, đầu ra và liên kết Colab |
-| [Thư viện](../vinumqa/README.md) | Trách nhiệm từng module và ví dụ sử dụng |
-| [Dữ liệu](../data/README.md) | Cấu trúc bản ghi và chất lượng nhãn |
-| [Kết quả đã lưu](../results/README.md) | Định dạng file, metadata và cách đối chiếu |
+**English** · [Tiếng Việt](README.vi.md)
 
-Tài liệu dùng tiếng Việt có dấu. Tên file, thư mục và công cụ dùng tiếng Anh;
-các thuật ngữ như prompt, playbook, seed, EA và PA được giữ khi cần đối chiếu mã nguồn.
+Start with the overview, then follow the methodology, results and reproduction
+guides. Every document below has an English and a Vietnamese edition.
+
+| Document | Contents | Vietnamese |
+| --- | --- | --- |
+| [Project overview](../README.md) | Task, quick start and main results | [Tiếng Việt](../README.vi.md) |
+| [Methodology](methodology.md) | Configuration relationships, methods, metrics and tests | [Tiếng Việt](methodology.vi.md) |
+| [Results](results.md) | Full tables, controls, analysis and costs | [Tiếng Việt](results.vi.md) |
+| [Reproduction](reproduction.md) | CPU reports, Colab experiments and development checks | [Tiếng Việt](reproduction.vi.md) |
+| [Configuration names](stage_names.md) | Current names, legacy aliases and prediction integrity | [Tiếng Việt](stage_names.vi.md) |
+| [References](references.md) | Dataset, model and inherited-source provenance | [Tiếng Việt](references.vi.md) |
+| [Notebooks](../notebooks/README.md) | Reading order, dependencies, outputs and Colab links | [Tiếng Việt](../notebooks/README.vi.md) |
+| [Library](../vinumqa/README.md) | Module responsibilities and usage examples | [Tiếng Việt](../vinumqa/README.vi.md) |
+| [Data](../data/README.md) | Record schema and label quality | [Tiếng Việt](../data/README.vi.md) |
+| [Stored results](../results/README.md) | Artifacts, metadata and report reconstruction | [Tiếng Việt](../results/README.vi.md) |
+
+English pages use `*.md`; Vietnamese pages use `*.vi.md`. Use the language link
+at the top of a page to switch editions. Code identifiers, dataset text and
+historical artifact keys are shared between editions.

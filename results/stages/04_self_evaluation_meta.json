@@ -1,10 +1,10 @@
 {
- "stage": "04_selfeval_base",
+ "stage": "04_self_evaluation",
  "label": "Nấc 4 — + self-eval (model gốc)",
  "stamp": "20260921_2351",
  "n": 497,
  "metrics": {
-  "label": "04_selfeval_base",
+  "label": "04_self_evaluation",
   "n": 497,
   "EA": 0.6982,
   "PA_strict": 0.6358,
@@ -314,7 +314,7 @@
  "prompt_level": "engineered",
  "self_eval": true,
  "base": "base",
- "prev_stage": "02_prompt_eng",
+ "prev_stage": "02_engineered_prompt",
  "step1_only_metrics": {
   "label": "chỉ bước 1",
   "n": 497,

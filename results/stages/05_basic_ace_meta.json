@@ -1,10 +1,10 @@
 {
- "stage": "05c_ace_basic_base",
+ "stage": "05_basic_ace",
  "label": "Nấc 5c — ACE trên prompt cơ bản",
  "stamp": "20260922_0845",
  "n": 497,
  "metrics": {
-  "label": "05c_ace_basic_base",
+  "label": "05_basic_ace",
   "n": 497,
   "EA": 0.6217,
   "PA_strict": 0.5734,
@@ -329,7 +329,7 @@
  "prompt_level": "basic",
  "self_eval": false,
  "base": "base",
- "prev_stage": "01_basic",
+ "prev_stage": "01_basic_prompt",
  "playbook": "## Chiến lược số học\n- [cl-00001] Khi bài toán yêu cầu tính toán nhiều bước, sử dụng add(a, b), add(#0, c), divide(#n, m) để có kết quả cuối cùng. (h=47, harm=4)\n- [cl-00002] Khi bài toán yêu cầu tính toán nhiều bước, hãy sử dụng các phép toán tuần tự với kết quả trước đó, ví dụ: add(a, b), add(#0, c), divide(#n, 5).\n\n## Đọc bảng\n- [db-00001] Khi hỏi TỶ LỆ thay đổi giữa hai kỳ, dùng subtract(gia_tri_moi, gia_tri_cu), divide(#0, gia_tri_cu) để tính toán. (h=1, harm=0)\n- [db-00002] Khi hỏi tỷ lệ phần trăm của một giá trị so với tổng, dùng divide(phan, tong) với phan là giá trị cần tính và tong là tổng.\n- [db-00003] Khi hỏi giá trị lớn nhất hoặc nhỏ nhất của một chỉ tiêu trong bảng, dùng table_max(ten_chi_tieu, none) hoặc table_min(ten_chi_tieu, none).\n\n## Sinh program\n- [sp-00001] Khi hỏi TỶ LỆ tăng/giảm giữa hai kỳ, dùng subtract(gia_tri_moi, gia_tri_cu), divide(#0, gia_tri_cu) và không nhân 100. (h=9, harm=1)\n- [sp-00002] Khi tính trung bình của một chỉ tiêu trong bảng, dùng table_average(ten_chi_tieu, none). (h=2, harm=0)\n- [sp-00003] Khi tính trung bình của hai giá trị, dùng add(gia_tri_1, gia_tri_2), divide(#0, 2).\n- [sp-00004] Khi tính tổng của một chỉ tiêu trong bảng, dùng table_sum(ten_chi_tieu, none).\n- [sp-00005] Khi cộng nhiều giá trị rời rạc, sử dụng add(a, b), add(#0, c) mà không lồng phép toán.\n- [sp-00006] Khi hỏi sự chênh lệch giữa giá trị lớn nhất và nhỏ nhất của một chỉ tiêu trong bảng, dùng table_max(ten_chi_tieu, none), table_min(ten_chi_tieu, none), subtract(#0, #1). (h=1, harm=0)\n- [sp-00007] Khi hỏi tỷ số giữa hai đại lượng, dùng divide(tu_so, mau_so) với tu_so là giá trị cần tính và mau_so là giá trị tham chiếu. (h=3, harm=0)\n\n## Lỗi thường gặp\n- [lt-00001] Khi cộng nhiều giá trị rời rạc để tính tỷ lệ, sử dụng add(a, b), add(#0, c) và divide(#n, mau_so) để có kết quả cuối cùng. (h=6, harm=0)\n- [lt-00002] Khi hỏi chênh lệch tuyệt đối giữa hai giá trị, dùng subtract(gia_tri_moi, gia_tri_cu). (h=1, harm=0)\n\n## Mẹo ngữ cảnh\n- [mn-00001] Khi cộng nhiều giá trị rời rạc, dùng add(a, b), add(#0, c) và sau đó divide(phan, tong) để tính tỷ lệ phần trăm. (h=1, harm=0)\n- [mn-00002] Khi bài toán yêu cầu tính toán nhiều bước, sử dụng phép toán tuần tự với kết quả trước đó, ví dụ: subtract(a, b), divide(#0, 100) để có kết quả cuối cùng.\n",
  "n_bullets": 16,
  "tier1": [

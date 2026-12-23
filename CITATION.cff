@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "Nếu sử dụng mã nguồn hoặc kết quả của dự án, vui lòng trích dẫn repository này và các nguồn dữ liệu liên quan."
-title: "ViNumQA: Suy luận số học trên báo cáo tài chính tiếng Việt"
+message: "Please cite this repository and the relevant dataset sources. / Vui lòng trích dẫn repository này và các nguồn dữ liệu liên quan."
+title: "ViNumQA: Numerical Reasoning over Vietnamese Financial Reports"
 type: software
 authors:
   - name: ThanhDatVN

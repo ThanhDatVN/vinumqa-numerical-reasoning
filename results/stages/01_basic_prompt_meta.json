@@ -1,10 +1,10 @@
 {
- "stage": "01_basic",
+ "stage": "01_basic_prompt",
  "label": "Nấc 1 — prompt cơ bản (danh sách phép toán + yêu cầu)",
  "stamp": "20260921_0403",
  "n": 497,
  "metrics": {
-  "label": "01_basic",
+  "label": "01_basic_prompt",
   "n": 497,
   "EA": 0.4346,
   "PA_strict": 0.4044,

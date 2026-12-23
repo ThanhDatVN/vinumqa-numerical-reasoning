@@ -1,10 +1,10 @@
 {
- "stage": "08_tu_nhat_quan",
+ "stage": "08_self_consistency",
  "label": "Mới — self-consistency K mẫu (ví dụ cố định)",
  "stamp": "20260921_0446",
  "n": 497,
  "metrics": {
-  "label": "08_tu_nhat_quan",
+  "label": "08_self_consistency",
   "n": 497,
   "EA": 0.7324,
   "PA_strict": 0.6781,

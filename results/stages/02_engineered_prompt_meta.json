@@ -1,81 +1,81 @@
 {
- "stage": "05_ace_random_base",
- "label": "Đối chứng — bullet ngẫu nhiên",
- "stamp": "20260922_0319",
+ "stage": "02_engineered_prompt",
+ "label": "Nấc 2 — prompt hoàn chỉnh (+ hướng dẫn từ khoá + few-shot)",
+ "stamp": "20260921_2323",
  "n": 497,
  "metrics": {
-  "label": "bullet ngẫu nhiên",
+  "label": "02_engineered_prompt",
   "n": 497,
-  "EA": 0.6761,
-  "PA_strict": 0.6278,
-  "PA_loose": 0.5915,
-  "EA_tol1e-3": 0.6781,
+  "EA": 0.6801,
+  "PA_strict": 0.6398,
+  "PA_loose": 0.6036,
+  "EA_tol1e-3": 0.6841,
   "no_program": 0.002,
-  "exec_none": 0.0181,
+  "exec_none": 0.0121,
   "outcome": {
-   "sai": 152,
-   "dung": 312,
-   "dung_nhung_khac_program": 24,
-   "program_khong_chay_duoc": 8,
+   "sai": 153,
+   "dung": 318,
+   "program_khong_chay_duoc": 5,
+   "dung_nhung_khac_program": 20,
    "khong_co_program": 1
   },
   "by_steps": {
    "1": [
     319,
-    216,
-    201
+    210,
+    199
    ],
    "2": [
     161,
-    113,
-    105
+    119,
+    111
    ],
    "3": [
     10,
     6,
-    5
+    6
    ],
    "4": [
     4,
-    1,
-    1
+    2,
+    2
    ],
    "5": [
     3,
-    0,
+    1,
     0
    ]
   },
   "by_phep": {
    "nhiều (2)": [
     161,
-    113,
-    105
+    119,
+    111
    ],
    "divide": [
     115,
-    81,
-    79
+    77,
+    77
    ],
    "subtract": [
     96,
-    57,
-    55
+    51,
+    49
    ],
    "table_*": [
     61,
-    46,
-    35
+    50,
+    43
    ],
    "add": [
     29,
-    22,
-    22
+    21,
+    19
    ],
    "multiply": [
     19,
-    12,
-    11
+    13,
+    13
    ],
    "nhiều (3)": [
     8,
@@ -84,12 +84,12 @@
    ],
    "nhiều (4)": [
     4,
-    1,
-    1
+    2,
+    2
    ],
    "nhiều (5)": [
     3,
-    0,
+    1,
     0
    ],
    "greater": [
@@ -105,72 +105,69 @@
    "ty_le_sai_dinh_dang": 0.002
   },
   "vi_sao_khong_chay_duoc": {
-   "tong": 8,
+   "tong": 5,
    "theo_ly_do": {
-    "phep_long_nhau": 3,
     "nhan_bang_khong_khop": 2,
-    "nhan_bang_mo_ho": 2,
-    "cu_phap_di_dang": 1
+    "sai_so_tham_so": 1,
+    "cu_phap_di_dang": 1,
+    "nhan_bang_mo_ho": 1
    },
    "ty_le": {
-    "phep_long_nhau": 0.006,
     "nhan_bang_khong_khop": 0.004,
-    "nhan_bang_mo_ho": 0.004,
-    "cu_phap_di_dang": 0.002
+    "sai_so_tham_so": 0.002,
+    "cu_phap_di_dang": 0.002,
+    "nhan_bang_mo_ho": 0.002
    },
    "vi_du": {
-    "phep_long_nhau": [
-     "divide(39763, add(43408, 17573))",
-     "divide(2648, add(11219, 2648))",
-     "divide(159, add(303, 159))"
-    ],
     "nhan_bang_khong_khop": [
-     "table_max(Phương pháp, none)",
-     "table_max(\"số lượng chứng khoán còn lại có sẵn để phát hành trong tương lai theo các kế hoạch thưởng cổ phiếu\", none)"
+     "table_max(địa điểm, none)",
+     "table_average(2016, none), table_average(2015, none), table_average(2014, none), add(1018, 1282), add(#0, 1344)"
     ],
-    "nhan_bang_mo_ho": [
-     "table_max(Lãi hoạt động, none)",
-     "table_max(Lợi nhuận hoạt động, none)"
+    "sai_so_tham_so": [
+     "add(95, 264), add(#0, 136), add(398)"
     ],
     "cu_phap_di_dang": [
-     "- Không dùng multiply(#n, 100) để tính phần trăm: Đã thỏa mãn"
+     "table_average(\"Biên lãi gộp (%), none)"
+    ],
+    "nhan_bang_mo_ho": [
+     "table_max(\"Tăng trưởng so với cùng kỳ (%)\", none)"
     ]
    }
   },
   "vi_sao_sai": {
-   "tong": 152,
+   "tong": 153,
    "theo_kieu": {
     "dung_phep_sai_so_lieu": 67,
-    "thua_buoc": 39,
+    "thua_buoc": 43,
     "dung_so_buoc_sai_phep": 13,
     "thieu_buoc": 13,
-    "lam_dung_table": 11,
-    "bo_qua_table": 9
+    "lam_dung_table": 10,
+    "bo_qua_table": 7
    },
    "ty_le": {
     "dung_phep_sai_so_lieu": 0.1348,
-    "thua_buoc": 0.0785,
+    "thua_buoc": 0.0865,
     "dung_so_buoc_sai_phep": 0.0262,
     "thieu_buoc": 0.0262,
-    "lam_dung_table": 0.0221,
-    "bo_qua_table": 0.0181
+    "lam_dung_table": 0.0201,
+    "bo_qua_table": 0.0141
    },
    "vi_du": {
     "dung_phep_sai_so_lieu": [
      {
+      "hoi": "Tỷ lệ tăng trưởng trong thu nhập ròng của các công ty con tại Bermuda từ năm 2007 đến 2008",
+      "model": "subtract(1535, 1527), divide(#0, 1527)",
+      "gold": "subtract(684, 1535), divide(#0, 1535)"
+     },
+     {
       "hoi": "tốc độ tăng trưởng lợi nhuận sau thuế dự kiến cho năm 2020 so với năm 2019 là bao nhiêu ph",
-      "model": "subtract(30854, 18511), divide(#0, 18511)",
+      "model": "subtract(30854, 19296), divide(#0, 19296)",
       "gold": "subtract(19296, 18511), divide(#0, 18511)"
      },
      {
-      "hoi": "lợi nhuận ròng dự báo năm 2020 giảm bao nhiêu phần trăm so với năm 2019?",
-      "model": "subtract(349, 331), divide(#0, 349)",
-      "gold": "subtract(331, 349), divide(#0, 349)"
-     },
-     {
-      "hoi": "Phần nào của tổng số khoản thanh toán mua lại có điều kiện sẽ đến hạn trong 12 tháng tới?",
-      "model": "divide(41.9, 268.4)",
-      "gold": "divide(79.0, 268.4)"
+      "hoi": "Giá thấp nhất của cổ phiếu MKTX đã tăng bao nhiêu phần trăm từ năm 2011 đến tháng 3 năm 20",
+      "model": "subtract(29.26, 19.78), divide(#0, 19.78)",
+      "gold": "subtract(29.26, 24.57), divide(#0, 24.57)"
      }
     ],
     "thua_buoc": [
@@ -193,7 +190,7 @@
     "dung_so_buoc_sai_phep": [
      {
       "hoi": "Mức lỗ chuyển đổi ngoại tệ tối thiểu là bao nhiêu, tính bằng triệu?",
-      "model": "table_min(\"chênh lệch tỷ giá hối đoái\", none)",
+      "model": "table_min(chênh lệch tỷ giá hối đoái, none)",
       "gold": "table_max(chênh lệch tỷ giá hối đoái, none)"
      },
      {
@@ -215,19 +212,19 @@
      },
      {
       "hoi": "Tác động tổng cộng lên DVA của việc tăng 1 điểm cơ bản trong chênh lệch tín dụng của JPMor",
-      "model": "add(38, 32)",
+      "model": "add(32, 38)",
       "gold": "add(32, 38), multiply(#0, 1000000)"
      },
      {
-      "hoi": "Tổng giá trị chứng khoán đã phát hành được phê duyệt bởi các cổ đông là bao nhiêu (tính bằ",
-      "model": "multiply(2590898, 22.08)",
-      "gold": "multiply(2590898, 22.08), divide(#0, 1000000)"
+      "hoi": "Sự khác biệt về tỷ lệ phần trăm lợi tức cổ đông tích lũy 5 năm trên cổ phiếu phổ thông của",
+      "model": "subtract(311.81, 100), subtract(198.18, 100), subtract(#0, #1)",
+      "gold": "subtract(198.18, 100), divide(#0, 100), subtract(311.81, 100), divide(#2, 100), subtract(#"
      }
     ],
     "lam_dung_table": [
      {
       "hoi": "tỷ lệ lợi tức tích lũy phần trăm của Masco trong giai đoạn năm năm kết thúc năm 2012 là ba",
-      "model": "table_average(Masco, none)",
+      "model": "table_max(Masco, none)",
       "gold": "subtract(92.49, 100), divide(#0, 100)"
      },
      {
@@ -237,29 +234,30 @@
      },
      {
       "hoi": "Phần nào trong tài sản ròng thu được liên quan đến giá trị thương hiệu (goodwill)?",
-      "model": "table_max(\"lợi thế thương mại\", none)",
+      "model": "table_max(Lợi thế thương mại, none)",
       "gold": "divide(13536, 16594)"
      }
     ],
     "bo_qua_table": [
      {
-      "hoi": "tỷ suất sinh lợi trên tổng tài sản (roa) trung bình của ppc trong giai đoạn 2016-2019 là b",
-      "model": "add(5.07, 9.42), add(#0, 15.46), add(#1, 17.80), divide(#2, 4)",
-      "gold": "table_average(ROA, none)"
-     },
-     {
-      "hoi": "Tính trung bình biên lãi hoạt động (%) của BCM trong 3 năm 2018, 2019 và 2020 dự báo.",
-      "model": "add(31.4, 22.1), add(#0, 27.7), divide(#0, 3)",
-      "gold": "table_average(Biên lãi hoạt động (%), none)"
-     },
-     {
       "hoi": "tỷ lệ p/b trung bình từ năm 2015 đến năm 2020 là bao nhiêu?",
       "model": "add(0.7, 0.7), add(#0, 1.7), add(#0, 1.2), add(#0, 1.1), add(#0, 1.4), divide(#0, 6)",
       "gold": "table_average(P/B (x), none)"
+     },
+     {
+      "hoi": "Tính bằng triệu đô la cho năm 2013 và 2012, mức nợ ròng tối đa từ các hợp đồng phái sinh t",
+      "model": "add(22176, 27885)",
+      "gold": "table_max(nợ phái sinh ròng theo các thỏa thuận song phương, none)"
+     },
+     {
+      "hoi": "Giá trị cổ phiếu của công ty là bao nhiêu đồng?",
+      "model": "add(1, 0.0005), multiply(33255, #0)",
+      "gold": "table_sum(Giá trị cổ phiếu (VND), none)"
      }
     ]
    }
-  }
+  },
+  "minutes": 9.7
  },
  "model": "unsloth/Qwen3-8B",
  "temperature": 0.1,
@@ -267,20 +265,15 @@
  "max_seq_length": 17000,
  "ctx_truncated": false,
  "enable_thinking": null,
- "ty_le_bi_cat_token": 0.0419,
+ "ty_le_bi_cat_token": 0.0498,
  "bi_cat_theo_buoc": {
   "step1": {
    "n": 497,
-   "bi_cat": 35,
-   "ty_le": 0.0704
-  },
-  "step2": {
-   "n": 497,
-   "bi_cat": 8,
-   "ty_le": 0.0161
+   "bi_cat": 26,
+   "ty_le": 0.0523
   },
   "vot-bi-cat": {
-   "n": 33,
+   "n": 25,
    "bi_cat": 0,
    "ty_le": 0.0
   }
@@ -300,7 +293,7 @@
  },
  "env": {
   "python": "3.13.15",
-  "commit": "c7b8080",
+  "commit": "7169212",
   "branch": "main",
   "dirty": false,
   "torch": "2.11.0+cu128",
@@ -315,5 +308,7 @@
   "sentence_transformers": "5.7.0",
   "numpy": "2.1.3"
  },
- "note": "đối chứng bullet ngẫu nhiên"
+ "prompt_level": "engineered",
+ "self_eval": false,
+ "system_prompt_chars": 6414
 }

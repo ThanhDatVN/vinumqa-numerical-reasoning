@@ -394,13 +394,13 @@ def _kiem_report_day_du(ra):
                 "raw_step1": "", "raw_step2": ""})
         return rows
 
-    NAC_MOI = {"08_tu_nhat_quan": (0.55, False), "09_vidu_dong": (0.60, True)}
-    NAC = [("01_basic", "Nấc 1 — prompt cơ bản (danh sách phép toán + yêu cầu)", 0.30, False),
-           ("02_prompt_eng", "Nấc 2 — prompt hoàn chỉnh (+ hướng dẫn từ khoá + few-shot)",
+    NAC_MOI = {"08_self_consistency": (0.55, False), "09_example_retrieval": (0.60, True)}
+    NAC = [("01_basic_prompt", "Nấc 1 — prompt cơ bản (danh sách phép toán + yêu cầu)", 0.30, False),
+           ("02_engineered_prompt", "Nấc 2 — prompt hoàn chỉnh (+ hướng dẫn từ khoá + few-shot)",
             0.62, False),
-           ("04_selfeval_base", "Nấc 4 — + self-eval (model gốc)", 0.64, True),
-           ("08_tu_nhat_quan", "Mới — self-consistency K mẫu (ví dụ cố định)", 0.55, False),
-           ("09_vidu_dong", "Mới — self-consistency + ví dụ truy hồi", 0.60, True)]
+           ("04_self_evaluation", "Nấc 4 — + self-eval (model gốc)", 0.64, True),
+           ("08_self_consistency", "Mới — self-consistency K mẫu (ví dụ cố định)", 0.55, False),
+           ("09_example_retrieval", "Mới — self-consistency + ví dụ truy hồi", 0.60, True)]
     for stage, nhan, tl, b2 in NAC:
         # Truyền theo TÊN: `nac_k_mau(*NAC_MOI[stage])` đẩy nhầm cờ vào tham số K.
         rows = (nac_k_mau(NAC_MOI[stage][0], co_vidu=NAC_MOI[stage][1])
