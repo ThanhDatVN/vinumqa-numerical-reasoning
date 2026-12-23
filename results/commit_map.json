@@ -1,0 +1,11 @@
+{
+  "description": "Map original metadata commit IDs to commits with identical source trees after attribution metadata maintenance. Original experiment files are unchanged.",
+  "commits": {
+    "61f4cef": "845fd799ec133e114e3b9eb2bb77b1967c33d360",
+    "7169212": "5afa7c95af5ddcb68284dc467a64b1b4a654d50b",
+    "c7b8080": "300bb6696f9705db54f4abeeccae36c79644a743",
+    "d7339e0": "35dc0ed34f895617a25b8992a0dd1e6abc3a4d5c",
+    "f5d3076": "ad4c800efbfaa333178c8a21f1d556ff7f281214",
+    "fdb3e6d": "30da46d546f4f9bdbad90de6653a28589d432067"
+  }
+}

@@ -3,10 +3,10 @@
 
 Hai việc:
 
-* **Ghi** kết quả từng mẫu ra ``*.jsonl`` — đây là thứ ``07`` đọc lại để phân tích
+* **Ghi** kết quả từng mẫu ra ``*.jsonl`` — notebook báo cáo đọc lại để phân tích
   mà không cần GPU, nên nó là artifact quan trọng nhất của mỗi nấc.
-* **Đọc lại** các dự đoán mốc tham chiếu trong ``reference/baseline_results/*_program.csv``
-  rồi chấm bằng executor đã kiểm chứng — nhờ vậy so được với số cũ mà không chạy lại GPU.
+* **Đọc lại** CSV dự đoán do người dùng cung cấp rồi chấm bằng cùng executor.
+  Các dự đoán tham chiếu lịch sử không nằm trong cây làm việc hiện tại.
 """
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def score_saved_predictions(csv_path: str, samples: list[dict], label: str = "",
                             prefer: str = "step2") -> list[dict]:
     """Chấm lại một file ``*_program.csv`` bằng executor đã kiểm chứng.
 
-    Trả về list row **cùng schema với** :func:`ace_vinumqa.pipeline.run_pipeline`,
+    Trả về list row **cùng schema với** :func:`vinumqa.pipeline.run_pipeline`,
     nên dùng thẳng được với ``summarize`` và ``stats.compare_pair``.
 
     ``prefer='step2'`` theo đúng logic của repo: lấy program của step 2, thiếu thì lấy step 1.

@@ -24,7 +24,8 @@ chính xác báo cáo phụ thuộc trực tiếp vào việc mọi nấc chấm
 **Mọi phần cần GPU nhận `generate_fn` tiêm từ ngoài vào.** `run_pipeline` và `AceTrainer`
 không biết mô hình được nạp bằng gì; notebook truyền vào một hàm nhận danh sách prompt
 và trả danh sách lời giải. Nhờ vậy toàn bộ package kiểm thử được trên CPU bằng mô hình
-giả, và `tools/chay_thu_notebook.py` chạy được logic của cả sáu notebook GPU.
+giả. `tools/smoke_test_notebooks.py` chạy logic bảy notebook có bước sinh/huấn luyện;
+phần phân tích ma trận của notebook 06 được kiểm riêng trong `validate_project.py`.
 
 **Executor fail-closed.** `execute_program` trả `None` khi gặp chương trình không hợp lệ,
 `normalize_program_strict` trả `""`, `_day_phep` trả danh sách rỗng. Một nhãn vàng hỏng
@@ -42,8 +43,10 @@ một lần chạy GPU duy nhất.
 
 ```python
 from vinumqa import data, dsl, pipeline
+from vinumqa.prompts import PromptKit
 
 tap = data.load_all("data")
+prompt_kit = PromptKit()
 s = tap["test"][0]                      # nhãn vàng: add(30, 1) → 31.0
 
 # thực thi một chương trình DSL trên bảng của mẫu
@@ -68,6 +71,6 @@ pipeline.print_summary(pipeline.summarize(rows, "thử"))
 ## Kiểm thử
 
 ```bash
-python -m pytest tests/ -q          # 245 test, ~6 giây
-python tools/kiem_tra.py --day-du   # 8 phép kiểm toàn dự án
+python -m pytest tests/ -q
+python tools/validate_project.py --full   # 9 nhóm kiểm tra toàn dự án
 ```

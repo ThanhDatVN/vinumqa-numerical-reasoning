@@ -3,13 +3,13 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# kết quả chạy — ghi ra OUTPUT_DIR (Drive), không commit
+# Kết quả lần chạy mới — không commit.
 runs/
 ace_runs/
 outputs/
 .vinumqa_paths.json
 
-# rác môi trường
+# Tệp môi trường và cấu hình cục bộ.
 .venv/
 venv/
 .vscode/
@@ -17,28 +17,42 @@ venv/
 .DS_Store
 Thumbs.db
 *.zip
+.env
+.env.*
+!.env.example
+.coverage
+htmlcov/
 
 # bài báo gốc — giữ ở máy, không đẩy lên repo công khai
 # (bỏ dòng này sau khi bài đã công bố)
 FINReseaning_FJCAI2026.pdf
 
-# ket qua tai tu Drive ve de phan tich — KHONG commit
+# Kết quả tải từ Drive về để phân tích.
 vinumqa_runs/
 
 # Kết quả chạy thực nghiệm.
 # Phần NẶNG (adapter, checkpoint, dữ liệu SFT, log thô) không đưa vào git.
 # Phần NHẸ — file nấc và báo cáo cuối — được giữ lại để mọi con số trong docs/
-# dựng lại được mà không cần GPU: xem tools/ve_bieu_do.py
+# dựng lại được mà không cần GPU: xem tools/generate_figures.py
 /results/*
 !/results/stages/
 !/results/playbook_ace_base.txt
 !/results/playbook_ace_basic_base.txt
-!/results/bang_ket_qua_20260922_1922.csv
-!/results/kiem_dinh_20260922_1922.csv
-!/results/bao_cao_20260922_1922.png
+!/results/metrics.csv
+!/results/statistical_tests.csv
+!/results/report.png
+!/results/report_metadata.json
+!/results/README.md
+!/results/commit_map.json
+!/results/archive/
+/results/archive/*
+!/results/archive/README.md
+!/results/archive/metrics_20260922_1922.csv
+!/results/archive/statistical_tests_20260922_1922.csv
+!/results/archive/report_20260922_1922.png
 /results/stages/*
 !/results/stages/*.jsonl
 !/results/stages/*_meta.json
 
-# file cua trinh soan thao
+# Tệp của trình soạn thảo.
 *.code-workspace

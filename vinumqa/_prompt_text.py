@@ -11,9 +11,8 @@ Giữ nguyên bản ở đây để kết quả mới luôn so sánh được v�
 
 ⚠ **Đừng sửa nội dung hai chuỗi này.** Muốn thử prompt khác thì thêm hằng số mới
 trong ``vinumqa/prompts.py``, đừng chỉnh bản gốc — nếu không, mọi so sánh với mốc tham chiếu
-sẽ mất hiệu lực. Có :func:`tests.test_vinumqa.TestKhopBanThamChieu` canh điều này: hai
-chuỗi phải khớp bản prompt gốc
-**từng ký tự**.
+sẽ mất hiệu lực. :class:`tests.test_vinumqa.TestPromptGocKhongTroi` kiểm tra hồi quy
+về độ dài, tham số bảng và các quy tắc của hai chuỗi tham chiếu.
 
 Bản gốc có ba chỗ nói sai so với chính dữ liệu gold, và cả ba giữ NGUYÊN ở đây:
 

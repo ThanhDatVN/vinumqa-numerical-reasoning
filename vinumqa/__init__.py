@@ -1,18 +1,9 @@
 # -*- coding: utf-8 -*-
 """ViNumQA — suy luận số học trên báo cáo tài chính tiếng Việt với Qwen3-8B.
 
-Lõi dùng chung của lộ trình thí nghiệm 5 nấc trong ``notebooks/``:
-
-===  ==========================  ==============================================
-Nấc  Kỹ thuật                    Notebook
-===  ==========================  ==============================================
-1    Prompt cơ bản               ``01_baseline_basic.ipynb``
-2    Prompt hoàn chỉnh           ``02_prompt_engineering.ipynb``
-3    SFT trên Qwen3-8B           ``03_sft_qwen3.ipynb``
-4    Self-evaluation 2 bước      ``04_self_evaluation.ipynb``
-5    ACE (playbook + truy hồi)   ``05_ace.ipynb``
-\-    Ma trận tổ hợp 2×2×2        ``06_combination.ipynb``
-===  ==========================  ==============================================
+Lõi dùng chung cho mười notebook 00–09: kiểm tra dữ liệu, prompt cơ bản,
+thiết kế prompt, SFT, tự đánh giá, ACE, ma trận tổ hợp 2×2, lấy mẫu và truy hồi,
+chọn ứng viên, báo cáo. Xem ``notebooks/README.md`` để đối chiếu cấu hình đầu ra.
 
 Bố cục
 ------
@@ -21,6 +12,7 @@ Bố cục
 ``data``                  Nạp ViNumQA, tách nguồn, audit nhiễu nhãn
 ``prompts``               Thang prompt lồng nhau: basic ⊂ no_fewshot ⊂ engineered
 ``pipeline``              ``run_pipeline`` dùng chung cho mọi nấc
+``fewshot``               Truy hồi ví dụ từ train theo BM25
 ``sft``                   Dựng dữ liệu SFT (rejection sampling) + cấu hình LoRA
 ``stats``                 McNemar theo cặp + bootstrap CI
 ``io_utils``              Ghi artifact, chấm lại dự đoán đã lưu
@@ -33,7 +25,7 @@ Phần cần GPU nhận ``generate_fn`` **tiêm từ ngoài vào**, nên toàn b
 
 __version__ = "2.0.0"
 
-from . import data, dsl, io_utils, pipeline, prompts, sft, stats
+from . import data, dsl, fewshot, io_utils, pipeline, prompts, sft, stats
 
-__all__ = ["dsl", "data", "prompts", "pipeline", "sft", "stats", "io_utils",
+__all__ = ["dsl", "data", "prompts", "pipeline", "fewshot", "sft", "stats", "io_utils",
            "ace", "__version__"]

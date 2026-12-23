@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Pipeline chấm điểm dùng chung cho cả 5 nấc của lộ trình thí nghiệm.
+"""Pipeline sinh lời giải và chấm điểm dùng chung cho các cấu hình thí nghiệm.
 
 Một hàm :func:`run_pipeline` duy nhất phục vụ mọi cấu hình — đổi nấc bằng tham số
 chứ không bằng code khác nhau, nhờ vậy các nấc luôn so sánh được với nhau::

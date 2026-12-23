@@ -6,10 +6,9 @@ hai loại nhiễu **đo được bằng máy**:
 
 1. ``multiply(#n, 100)`` để ra phần trăm — prompt của dự án CẤM dạng này, nên trên
    các mẫu đó model làm đúng vẫn bị chấm sai cả PA lẫn EA.
-   Đo được: **101 mẫu ở train, 1 ở valid, 0 ở test** → nhiễu chỉ nằm ở train,
-   đúng là tập mà ACE dùng để phản tỉnh.
+   Đo được: **100 mẫu ở train, 1 ở valid, 0 ở test**.
 2. Gold program không tự thực thi ra đúng ``exe_ans`` (thường do thiếu dấu ngoặc).
-   Đo được: 6 mẫu train, 1 mẫu valid, 0 mẫu test.
+   Đo được: 5 mẫu train không thực thi được, 0 ở valid và test.
 
 ``source_of`` tách FinQA-Vi và Vi Data từ ``id`` (FinQA-Vi giữ tên file PDF gốc).
 """

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Bộ kiểm toàn dự án — chạy trước mỗi lần commit và trước mỗi lần chạy lại thang bậc.
 
-    python tools/kiem_tra.py           # 5 phép kiểm tĩnh, ~5 giây
-    python tools/kiem_tra.py --day-du  # + chạy THẬT 07, phần phân tích 06,
-                                       #   và logic 5 notebook GPU (model giả)
+    python tools/validate_project.py         # kiểm mã, tài liệu và kết quả đã lưu
+    python tools/validate_project.py --full  # thêm báo cáo 09, ma trận 06,
+                                            # và logic bảy notebook bằng mô hình giả
 
 Trả mã thoát khác 0 nếu có lỗi, để cắm vào CI hoặc pre-commit được.
 
@@ -23,6 +23,8 @@ import json
 import os
 import re
 import sys
+import tempfile
+from unittest.mock import patch
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NBDIR = os.path.join(GOC, "notebooks")
@@ -301,21 +303,29 @@ def kiem_ten_notebook():
 
 # ══════════════════════ 6. runbook khớp notebook ══════════════════════════════════════
 #: (notebook, ô # theo ô CODE, mảnh chuỗi phải nằm trong ô đó). Đây là các mốc mà
-# ══════════════════ 7–8. (tuỳ chọn) notebook 07 và 06 chạy thật ══════════════════
-def kiem_bao_cao_day_du():
-    """Dựng vài nấc GIẢ rồi chạy trọn notebook 07.
+# ══════════════════ 7–8. (tuỳ chọn) notebook 09 và 06 chạy thật ══════════════════
+def kiem_report_day_du():
+    """Kiểm báo cáo trong thư mục tạm, không chạm dữ liệu của người dùng."""
+    with tempfile.TemporaryDirectory(prefix="vinumqa-report-") as ra:
+        with patch.dict(os.environ, {"VINUMQA_OUTPUT_DIR": ra,
+                                    "VINUMQA_CONFIG_PATH": os.path.join(ra, "paths.json")}), \
+                patch("matplotlib.pyplot.show"):
+            _kiem_report_day_du(ra)
+
+
+def _kiem_report_day_du(ra):
+    """Dựng các cấu hình giả rồi chạy trọn notebook 09.
 
     Không có dữ liệu thì phần lớn ô của 07 không chạy tới, nên phải bịa mới kiểm được.
-    Ghi vào ``runs/stages`` (đã gitignore) rồi dọn sạch sau khi chạy.
+    Chỉ ghi và dọn dữ liệu trong thư mục tạm của phép kiểm.
     """
     print("═" * 78)
-    print("  6. NOTEBOOK 07 — chạy trọn mọi ô với nấc dựng sẵn")
+    print("  6. NOTEBOOK 09 — chạy trọn mọi ô với nấc dựng sẵn")
     os.environ.setdefault("MPLBACKEND", "Agg")
     import random
     import traceback
     from vinumqa import data, dsl, pipeline
 
-    ra = os.path.join(GOC, "runs")
     os.makedirs(os.path.join(ra, "stages"), exist_ok=True)
     test = data.load_all(os.path.join(GOC, "data"))["test"]
     rng = random.Random(7)
@@ -423,13 +433,13 @@ def kiem_bao_cao_day_du():
 
     ns = {"__name__": "__main__"}
     n_o = 0
-    for k, _c, src in _o_code(os.path.join(NBDIR, "07_final_report.ipynb"))[1]:
+    for k, _c, src in _o_code(os.path.join(NBDIR, "09_final_report.ipynb"))[1]:
         n_o += 1
         code = _sang_python(src.replace('REPO_DIR = ""', f'REPO_DIR = r"{GOC}"'))
         try:
-            exec(compile(code, f"07#{k}", "exec"), ns)
+            exec(compile(code, f"09#{k}", "exec"), ns)
         except Exception:                                # noqa: BLE001
-            loi.append(f"07#{k} không chạy được:\n{traceback.format_exc(limit=4)}")
+            loi.append(f"09#{k} không chạy được:\n{traceback.format_exc(limit=4)}")
     # ── GỌI THẬT save_stage / stage_path / load_stage ──
     # Ô bootstrap chỉ được ĐỊNH NGHĨA khi chạy 07, chưa bao giờ được GỌI. Đúng chỗ đó đã
     # để lọt `KeyError: 'csv'` ra tận Colab và làm hỏng hai lượt chạy GPU: notebook ghi
@@ -458,14 +468,21 @@ def kiem_bao_cao_day_du():
             os.remove(f)
     for f in glob.glob(os.path.join(ra, "logs", "_kiemtra_raw_*.jsonl")):
         os.remove(f)
-    for f in glob.glob(os.path.join(ra, "bao_cao_*.png")) \
-            + glob.glob(os.path.join(ra, "bang_ket_qua_*.csv")) \
-            + glob.glob(os.path.join(ra, "kiem_dinh_*.csv")):
+    for f in glob.glob(os.path.join(ra, "report_*.png")) \
+            + glob.glob(os.path.join(ra, "metrics_*.csv")) \
+            + glob.glob(os.path.join(ra, "statistical_tests_*.csv")):
         os.remove(f)
     print(f"   {n_o} ô đã chạy · save_stage/load_stage gọi thật · đã dọn nấc dựng sẵn")
 
 
 def kiem_ma_tran_06():
+    """Chạy phân tích ma trận trong thư mục tạm riêng."""
+    with tempfile.TemporaryDirectory(prefix="vinumqa-matrix-") as ra:
+        with patch("matplotlib.pyplot.show"):
+            _kiem_ma_tran_06(ra)
+
+
+def _kiem_ma_tran_06(ra):
     """Chạy các ô PHÂN TÍCH của notebook 06 với ma trận dựng sẵn.
 
     Phần đầu của 06 cần vLLM nên không chạy nổi ở đây; nhưng mọi lỗi từng lọt lưới đều
@@ -482,7 +499,6 @@ def kiem_ma_tran_06():
 
     test = data.load_all(os.path.join(GOC, "data"))["test"]
     rng = random.Random(11)
-    ra = os.path.join(GOC, "runs")
     os.makedirs(ra, exist_ok=True)
 
     def o_ma_tran(ty_le):
@@ -556,7 +572,7 @@ def kiem_ma_tran_06():
 
 
 def kiem_logic_notebook():
-    """Chạy LOGIC của 5 notebook GPU bằng model giả — xem có ô nào nổ không.
+    """Chạy logic bảy notebook bằng mô hình giả, bỏ các ô cần GPU hoặc API thật.
 
     Trước phép kiểm này, `01`/`02`/`04`/`05`/`08` có độ phủ **bằng 0**: toàn bộ phần
     chấm điểm, so sánh, ghi nấc chưa bao giờ được thực thi, nên mọi lỗi im lặng trong
@@ -565,7 +581,7 @@ def kiem_logic_notebook():
     print("═" * 78)
     print("  8. LOGIC NOTEBOOK GPU — chạy thật với model giả")
     import subprocess as _sp
-    r = _sp.run([sys.executable, os.path.join(GOC, "tools", "chay_thu_notebook.py")],
+    r = _sp.run([sys.executable, os.path.join(GOC, "tools", "smoke_test_notebooks.py")],
                 capture_output=True, text=True, encoding="utf-8")
     _dong = [l for l in (r.stdout or "").splitlines()
              if "ô logic chạy được" in l or "dừng ở cổng" in l]
@@ -576,11 +592,19 @@ def kiem_logic_notebook():
                    + "\n".join((r.stdout or "").splitlines()[-12:]))
 
 
+def kiem_ho_so():
+    """Đối chiếu tài liệu, notebook và kết quả từng mẫu đã lưu."""
+    from tools.audit_repository import audit_repository
+    print("═" * 78)
+    print("  9. HỒ SƠ — liên kết, thứ tự notebook, nhãn, chỉ số và kiểm định đã lưu")
+    loi.extend(audit_repository())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--day-du", action="store_true",
-                    help="chạy thêm notebook 07 end-to-end (chậm hơn, cần matplotlib)")
+    ap.add_argument("--full", action="store_true",
+                    help="chạy thêm báo cáo 09, phân tích ma trận 06 và logic notebook GPU")
     args = ap.parse_args()
 
     kiem_notebook()
@@ -588,10 +612,12 @@ def main():
     kiem_thang_prompt()
     kiem_ma_chet()
     kiem_ten_notebook()
-    if args.day_du:
-        kiem_bao_cao_day_du()
+    if args.full:
+        kiem_report_day_du()
         kiem_ma_tran_06()
         kiem_logic_notebook()
+
+    kiem_ho_so()
 
     print("═" * 78)
     if loi:

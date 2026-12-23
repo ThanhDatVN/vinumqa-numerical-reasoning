@@ -66,7 +66,8 @@ class PromptKit:
     Parameters
     ----------
     tokenizer : tokenizer của model; ``None`` thì dùng định dạng ``<<SYSTEM>>`` thuần.
-    model_name : dùng để tự tắt thinking-mode với Qwen3.
+    model_name : tên mô hình để đối chiếu cấu hình chat template.
+    enable_thinking : ``None`` giữ mặc định tokenizer; chỉ bật/tắt khi chỉ định rõ.
     max_ctx_chars, max_prev_chars : trần ký tự cho ngữ cảnh / lời giải bước 1.
         ``None`` = không cắt. Chỉ cần đặt khi chạy trên GPU nhỏ.
     """
@@ -296,7 +297,7 @@ Output:"""
           rõ rệt theo dạng câu; xem :attr:`_SUA_DAU_GIAM`.
 
         Bản gốc chưa sửa vẫn nằm nguyên ở :mod:`vinumqa._prompt_text` để truy xuất xứ,
-        có test canh khớp từng ký tự với notebook tham chiếu.
+        có các kiểm tra hồi quy về độ dài và quy tắc của prompt tham chiếu.
         """
         return cls._ap_dung_sua(prompt,
                                 cls._SUA_TABLE + cls._SUA_CHUOI + cls._SUA_DAU_GIAM)

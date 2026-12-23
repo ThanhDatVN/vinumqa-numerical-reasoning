@@ -67,8 +67,10 @@ def sang_py(src):
 
 
 tong = 0
-for p in sorted(glob.glob("notebooks/*.ipynb")):
-    nb = json.load(open(p, encoding="utf-8"))
+GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for p in sorted(glob.glob(os.path.join(GOC, "notebooks", "*.ipynb"))):
+    with open(p, encoding="utf-8") as stream:
+        nb = json.load(stream)
     o = [("".join(c["source"])) for c in nb["cells"] if c["cell_type"] == "code"]
     van = "\n".join(o)
     co = set(CO_SAN)

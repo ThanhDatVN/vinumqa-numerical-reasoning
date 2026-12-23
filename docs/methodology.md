@@ -1,14 +1,16 @@
 # Thiết kế thực nghiệm
 
 Tài liệu này mô tả cách từng cơ chế được cài đặt và đo. Kết quả số nằm ở
-[`KET_QUA.md`](KET_QUA.md).
+[`results.md`](results.md).
 
 ---
 
 ## 1. Nguyên tắc chung
 
-**Mỗi nấc thêm đúng một thay đổi.** Nấc sau giữ nguyên mọi thứ của nấc trước và chỉ bật
-thêm một cơ chế, để hiệu số quy được về cơ chế đó.
+**Mỗi cấu hình có một mốc so sánh rõ ràng.** Cố gắng giữ nguyên các yếu tố khác khi
+thêm một cơ chế. Riêng cấu hình lấy mẫu đồng thời đổi K, nhiệt độ và lượt sửa; cấu
+hình truy hồi đồng thời đổi cách chọn và số ví dụ. Hiệu số ở các cặp này đo cả gói
+thay đổi, không xác định được tác động riêng của từng yếu tố.
 
 **Mọi nấc chấm trên cùng 497 mẫu test, cùng thứ tự.** Nhờ vậy mọi so sánh đều là kiểm
 định ghép cặp (McNemar), mạnh hơn hẳn so sánh hai tỷ lệ độc lập.
@@ -31,7 +33,7 @@ hình sinh (K mẫu, nhiệt độ cao hơn) — đó là nội dung của chín
 trong metadata của nấc.
 
 **Phần cứng đồng nhất.** Toàn bộ nấc chạy trên A100-40GB với cùng `max_num_seqs = 48`.
-Notebook `07` có một bước kiểm tra công bằng, báo lỗi nếu phát hiện nấc nào lệch GPU,
+Notebook `09` có một bước kiểm tra công bằng, báo lỗi nếu phát hiện nấc nào lệch GPU,
 trần token, hay chế độ suy nghĩ.
 
 ---
@@ -47,15 +49,19 @@ giống nhau từng ký tự.
 | `no_fewshot` | + hướng dẫn ánh xạ từ khoá → phép toán | (trung gian) |
 | `engineered` | + hai ví dụ mẫu | nấc 2 trở đi |
 
-Tính lồng nhau được kiểm tự động (`tools/kiem_tra.py`, phép kiểm 3): sửa chữ ở phần dùng
+Tính lồng nhau được kiểm tự động (`tools/validate_project.py`, phép kiểm 3): sửa chữ ở phần dùng
 chung sẽ làm hỏng phép đo nên bộ kiểm chặn lại.
 
-Ba chỉnh sửa trong prompt `engineered` được rút ra từ **thống kê trên nhãn vàng tập
-train**, không phải từ phỏng đoán:
+Ba chỉnh sửa trong prompt `engineered` dựa trên **thống kê nhãn vàng của cả 4.074 mẫu
+train + valid + test**, như ghi trong `vinumqa/prompts.py`:
 
-- quy tắc dùng `table_*` (618/618 nhãn vàng dùng `none` làm tham số thứ hai)
-- cách biểu diễn phần trăm (2.053 nhãn dùng tỷ lệ thập phân, 109 nhãn nhân 100)
+- quy tắc dùng `table_*` (618/618 lượt gọi có tham số khớp nhãn hàng)
+- chuỗi tham chiếu `#N` (2.053 tham chiếu tới bước ngay trước, 109 tới bước xa hơn)
 - thứ tự toán hạng khi hỏi mức giảm (61/74 nhãn lấy giá trị mới trừ giá trị cũ)
+
+Đây là giới hạn về tính độc lập của đánh giá: thống kê test đã tham gia vào thiết kế
+prompt. Các kết quả cần được xem là nghiên cứu thăm dò; cần một tập mới chưa dùng để
+thiết kế hoặc chọn cấu hình trước khi khẳng định khả năng khái quát.
 
 ---
 
@@ -106,16 +112,21 @@ cách chạy lại thật). Playbook trần 30 bullet, tối đa 3 bullet mỗi 
 Lúc suy luận, `Retriever` chọn tối đa 7 bullet liên quan cho mỗi câu: 3 từ Tier-1 (bullet
 đã chứng minh hữu ích) và 4 từ Tier-2.
 
-Snapshot playbook được chọn theo điểm tổng hợp `0,6·EA + 0,4·PA` trên tập dev 240 mẫu,
-đo mỗi 5 vòng.
+Snapshot playbook được chọn theo điểm tổng hợp `0,6·EA + 0,4·PA` trên tập dev 240 mẫu
+lấy từ `valid.json`, đo mỗi 5 vòng. Valid đã tham gia chọn playbook, nên không nên
+gộp valid vào test rồi coi đó là một đánh giá độc lập lớn hơn.
 
 **Đối chứng.** Một nhóm đối chứng dùng `RandomRetriever` — lấy bullet **ngẫu nhiên từ
 chính playbook đã học**. Nhờ vậy tách được hai phần:
 
 | phép so | đo cái gì |
 |---|---|
-| không playbook → bullet ngẫu nhiên | **nội dung** playbook |
-| bullet ngẫu nhiên → bullet truy hồi | **cơ chế truy hồi** |
+| không playbook → bullet ngẫu nhiên | thêm nội dung playbook theo cách lấy ngẫu nhiên |
+| bullet ngẫu nhiên → bullet truy hồi | đổi cách chọn bullet trong cùng playbook |
+
+Mỗi đối chứng chỉ có một lượt chạy, nên các hiệu số vẫn lẫn biến thiên sinh. Trên
+prompt có hướng dẫn, mốc không playbook là `04_selfeval_base` để giữ tự đánh giá;
+không dùng `02_prompt_eng` cho phép phân rã này.
 
 Đối chứng chỉ có nghĩa khi playbook lớn hơn k=7; cả hai lần chạy đều thoả (12 và 16
 bullet) và notebook tự cảnh báo nếu không.
@@ -140,11 +151,14 @@ bỏ phiếu thay thế dựng lại được trên CPU từ một lần chạy 
 **Lượt sửa khi lỗi.** Sau khi chốt chương trình, câu nào executor từ chối được sinh lại
 một lượt kèm đúng thông báo lỗi. Chỉ câu hỏng mới đi qua bước này nên rất rẻ.
 
-### 3.5 Ví dụ truy hồi kNN (nấc 9)
+### 3.5 Ví dụ truy hồi BM25 (nấc 9)
 
 Thay hai ví dụ cố định trong prompt bằng 3 ví dụ truy hồi từ tập train theo BM25. Kho ví
 dụ lọc bỏ mẫu có nhãn vàng nhiễu (2.888/2.993 mẫu được giữ), tất định, không cần embedding
 ngoài. Với ví dụ dùng `table_*`, chỉ nhãn hàng được đưa vào để tiết kiệm ngân sách token.
+
+Phép so đồng thời đổi số ví dụ từ 2 sang 3. Chưa có đối chứng giữ cùng số ví dụ để
+tách riêng lợi ích của truy hồi và số lượng ví dụ.
 
 ### 3.6 Bộ chọn bằng mô hình (nấc 10)
 
@@ -154,8 +168,8 @@ chạy ra; mô hình chọn một.
 
 Ba quyết định thiết kế:
 
-- **Chỉ chạy trên câu có ≥2 ứng viên.** 382/497 câu chỉ ra một giá trị duy nhất — ở đó
-  không có gì để chọn. Nhờ vậy chỉ phải sinh 115 prompt.
+- **Chỉ chạy trên câu có ≥2 ứng viên.** 382/497 câu có dưới hai giá trị hợp lệ
+  (379 câu có một, 3 câu không có), nên chỉ phải sinh 115 prompt.
 - **Không đưa số phiếu vào prompt.** Đó đúng là tín hiệu mà bỏ phiếu đã dùng, và ở nhóm
   này nó sai 58 %. Thứ tự ứng viên theo lần xuất hiện đầu, không theo số phiếu.
 - **Fail-closed mọi nhánh.** Không đọc được lựa chọn, chọn ngoài phạm vi, hay câu một
@@ -181,6 +195,9 @@ phần đổi ngân sách tính toán.
 Tác động chính của mỗi yếu tố là trung bình hai cặp chỉ khác đúng yếu tố đó, kèm khoảng
 tin cậy bootstrap lấy mẫu lại theo mẫu.
 
+Ô E+A dùng lại playbook được học trong điều kiện có tự đánh giá. Đây là một giới hạn
+của phép tách yếu tố: chưa học playbook riêng cho từng ô của ma trận.
+
 Ngoài ma trận còn một **ô mục tiêu**: ô ma trận tốt nhất chạy lại ở cấu hình tốt nhất
 (K=5, nhiệt độ 0,7, ví dụ truy hồi, sửa-khi-lỗi). Hai nhóm ghi ra tên nấc khác nhau nên
 không đè lên nhau.
@@ -193,12 +210,17 @@ không đè lên nhau.
 (`b` và `c`) bên cạnh hiệu số, vì chúng cho biết mức xáo trộn — hai cấu hình có thể lệch
 nhau rất ít về tổng mà vẫn đổi đáp án ở hàng chục câu.
 
-**Ngưỡng ý nghĩa 95 %** tính theo `1,96·√(b+c)/n`, không dùng một hằng số. Hai cấu hình
-xáo trộn nhiều mẫu cần chênh lệch lớn hơn mới kết luận được.
+**Ngưỡng xấp xỉ 95 %** `1,96·√(b+c)/n` giúp đọc quy mô biến thiên của một cặp; không
+thay thế p-value McNemar chính xác. Khi trình bày bằng điểm phần trăm, nhân thêm 100.
 
 **Khoảng tin cậy bootstrap** lấy mẫu lại theo mẫu (mọi ô chấm trên cùng 497 câu nên đây
 là cách đúng). Kết luận "có tác dụng" chỉ đưa ra khi p < 0,05 **và** khoảng tin cậy không
 chứa 0.
+
+Các p-value chưa được hiệu chỉnh cho 38 dòng kiểm định hiện tại (gồm cả EA và PA). Kết luận có
+ý nghĩa chỉ là kết quả theo từng cặp ở mức danh nghĩa, chưa kiểm soát sai số của toàn
+bộ họ so sánh. Bootstrap lấy mẫu lại câu hỏi cũng chưa đo biến thiên giữa nhiều seed
+hoặc nhiều lần chạy mô hình.
 
 ---
 
@@ -220,7 +242,8 @@ ngoặc. Vá dấu ngoặc không phải cách chữa: chương trình vá xong 
 
 ## 7. Bộ kiểm
 
-`tools/kiem_tra.py` chạy tám phép kiểm, sáu phép tĩnh và ba phép thực thi mã thật:
+`tools/validate_project.py --full` chạy chín nhóm kiểm tra: năm nhóm mã nguồn,
+ba nhóm thực thi logic và một nhóm đối chiếu tài liệu cùng kết quả đã lưu:
 
 | | kiểm gì |
 |--:|---|
@@ -229,11 +252,15 @@ ngoặc. Vá dấu ngoặc không phải cách chữa: chương trình vá xong 
 | 3 | thang prompt là phép chèn thuần |
 | 4 | khai báo không ai dùng, import thừa |
 | 5 | tên gọi trong notebook mà không ô nào định nghĩa |
-| 6 | chạy trọn notebook `07` với nấc dựng sẵn |
+| 6 | chạy trọn notebook `09` với nấc dựng sẵn |
 | 7 | chạy phần phân tích của notebook `06`, đọc ma trận thẳng từ notebook |
-| 8 | chạy logic sáu notebook GPU bằng mô hình giả |
+| 8 | chạy logic bảy notebook bằng mô hình giả, bỏ các ô cần GPU/API thật |
+| 9 | liên kết tài liệu, thứ tự notebook, nhãn, EA/PA, cây so sánh và kiểm định đã lưu |
 
-Phép kiểm 8 bỏ đúng ba loại ô — cài gói, kiểm gói, nạp mô hình — rồi tiêm
+Phép kiểm 8 bỏ các ô cài/kiểm gói, nạp mô hình, huấn luyện và gọi API thật rồi tiêm
 `model`/`tokenizer`/`generate` giả, trong đó `generate` trả về nhãn vàng của chính mẫu
 đang hỏi. Mọi nhánh chấm điểm vì vậy chạy trên dữ liệu thật. Nó không thay cho việc chạy
 GPU: chỉ chứng minh mã chạy tới cuối, không nói gì về chất lượng mô hình.
+
+Dữ liệu giả và báo cáo kiểm tra được ghi vào thư mục tạm, không ghi vào `runs/`
+hoặc thay đổi kết quả thực nghiệm của người dùng.

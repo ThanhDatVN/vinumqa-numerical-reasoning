@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Đo ĐỘ PHỦ: bộ kiểm --day-du thực sự chạy qua bao nhiêu dòng của 06 và 07.
+"""Đo độ phủ dòng của phần phân tích notebook 06 và 09.
 
 Dòng nào không chạy = nhánh chưa được kiểm = chỗ lỗi còn nấp.
 """
@@ -7,15 +7,13 @@ import io
 import json
 import os
 import sys
-import trace as _trace
 
-GOC = os.path.abspath(".")
+GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, GOC)
-sys.argv = ["kiem_tra", "--day-du"]
 
 # nạp kiem_tra như một module, rồi chạy main() dưới tracer
 import importlib.util
-spec = importlib.util.spec_from_file_location("kt", os.path.join(GOC, "tools", "kiem_tra.py"))
+spec = importlib.util.spec_from_file_location("kt", os.path.join(GOC, "tools", "validate_project.py"))
 kt = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kt)
 
@@ -25,7 +23,7 @@ dem = {}
 def tracer(frame, event, arg):
     if event == "line":
         fn = frame.f_code.co_filename
-        if fn.startswith("06#") or fn.startswith("07#"):
+        if fn.startswith("06#") or fn.startswith("09#"):
             dem.setdefault(fn, set()).add(frame.f_lineno)
     return tracer
 
@@ -35,7 +33,7 @@ _cu = sys.stdout
 sys.stdout = _out
 sys.settrace(tracer)
 try:
-    kt.kiem_bao_cao_day_du()
+    kt.kiem_report_day_du()
     kt.kiem_ma_tran_06()
 finally:
     sys.settrace(None)
@@ -54,8 +52,9 @@ def dong_thuc(src):
 print(f"{'ô':<10}{'dòng thực':>11}{'đã chạy':>10}{'phủ':>8}   chưa chạy")
 print("-" * 78)
 tong_t = tong_c = 0
-for ten_nb, so in (("06_combination", "06"), ("07_final_report", "07")):
-    nb = json.load(open(f"notebooks/{ten_nb}.ipynb", encoding="utf-8"))
+for ten_nb, so in (("06_combination", "06"), ("09_final_report", "09")):
+    with open(os.path.join(GOC, "notebooks", ten_nb + ".ipynb"), encoding="utf-8") as stream:
+        nb = json.load(stream)
     for k, c in enumerate(nb["cells"]):
         if c["cell_type"] != "code":
             continue

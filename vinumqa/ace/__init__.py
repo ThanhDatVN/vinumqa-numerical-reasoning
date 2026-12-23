@@ -5,8 +5,9 @@ ACE không đổi trọng số. Nó học một **playbook** — danh sách bull
 từ chính lỗi của model trên tập train — rồi **truy hồi top-k bullet liên quan cho từng
 câu hỏi** và chèn vào prompt lúc inference.
 
-Nguồn gốc: ``reference/original_notebooks/02_ace_finqa_ENGLISH.ipynb`` (FinQA, tiếng Anh). Tám điểm đã chỉnh cho
-ViNumQA được ghi trong docstring từng module — quan trọng nhất là bỏ ``const_*``,
+Nguồn tham chiếu lịch sử là notebook ACE cho FinQA tiếng Anh, được mô tả trong
+``docs/references.md``. Các điều chỉnh cho ViNumQA được ghi trong từng module:
+bỏ ``const_*``,
 ``table_*`` đọc theo nhãn hàng, và embedding đa ngữ.
 """
 from . import clusters, playbook, reflector, trainer

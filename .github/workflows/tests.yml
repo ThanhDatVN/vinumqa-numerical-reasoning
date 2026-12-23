@@ -6,9 +6,19 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+      MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v4
 
@@ -16,8 +26,14 @@ jobs:
         with:
           python-version: "3.11"
 
-      - run: pip install -r requirements.txt
+      - run: python -m pip install -r requirements.txt
 
-      - run: python -m pytest tests/ -q
+      - run: python -m pytest tests/ -q -W error
 
-      - run: python tools/kiem_tra.py --day-du
+      - run: python tools/validate_project.py --full
+
+      - run: python tools/check_notebook_names.py
+
+      - run: python tools/generate_figures.py --output outputs/figures
+
+      - run: python tools/rebuild_report.py --output outputs/report
