@@ -35,7 +35,7 @@ baselines; “+” does not mean adding a method to the preceding row.
 
 ![Results by configuration](figures/en/01_experiment_tree.png)
 
-### Controls and target configuration
+### Controls and extended configuration
 
 | Configuration | Description | EA | PA_strict |
 | --- | --- | ---: | ---: |
@@ -248,7 +248,7 @@ provenance. K-sample records retain all five candidates.
 
 Notebook 09 exports timestamped `metrics_*.csv`, `statistical_tests_*.csv` and
 `report_*.png`. Published [`results/metrics.csv`](../results/metrics.csv) contains
-nine main configurations; four control/target configurations remain available
+nine main configurations; four control/extended configurations remain available
 in `results/stages/` and the relevant analyses.
 [`results/statistical_tests.csv`](../results/statistical_tests.csv) contains
 38 test rows covering EA and PA. Rebuild the report with:

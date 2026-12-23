@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-23T08:50:34.716654+00:00",
+  "generated_at_utc": "2026-12-23T08:55:17.460955+00:00",
   "notebook": "notebooks/09_final_report.ipynb",
   "code_cells_executed": 12,
   "python": "3.14.10",
@@ -25,7 +25,7 @@
     "vinumqa/sft.py": "f609f293f0f5e652a4282f318225411734672dd85d4658bd15c1c762d04119b6",
     "vinumqa/stages.py": "069638c20782d568cd38f19dd8b33c2a6e8530ee9ecaefe005b5659ff61a750f",
     "vinumqa/stats.py": "cb70ea0cb275c776caa02003356a42c4097033c87f80875cf2aa9ec2412fef38",
-    "notebooks/09_final_report.ipynb": "5bc40047b205b4499a25514829b5026633dc4198b1a3c5a39274ed39403a13e2",
+    "notebooks/09_final_report.ipynb": "6132b99d5fad5a4626fa7a5f82f8a2dda1ea1bc0dd6140a81fef1937166494e0",
     "tools/rebuild_report.py": "c848bea74229a66ee55a5ae878e9c26cfc778f243862be423b3cdbed973d7a74"
   },
   "input_sha256": {
@@ -38,7 +38,7 @@
     "04_self_evaluation.jsonl": "1028c52dc8f37150833f3e412c119676797ef3da0d85feb1c82d793892b52b19",
     "04_self_evaluation_meta.json": "69bac9459be1106c8f899345df9bbc4c85468fefd979f1954109fd98ac2c874e",
     "04_self_evaluation_sampling.jsonl": "bb31c4a967cd3653edec1dff7f2c068fa3be2d49cc00e5bb969ad4d2d49ff1d4",
-    "04_self_evaluation_sampling_meta.json": "ff01981f808e860925a16345e351aff55925aaa3e38bdfef1837a200220f68d4",
+    "04_self_evaluation_sampling_meta.json": "0c18c25d5b4c3cdc844a18aefe53dadc99428a3a16b021e8ca7f6bce72f77698",
     "05_ace.jsonl": "9599b845b059499e501c6871980f1ef24ce7d384cf7044b392cb865ad65cab8a",
     "05_ace_meta.json": "c8f3287b37e745ec3b1d90664bd897e02f7b1eb5b70f17dbf8e507c837c46e27",
     "05_ace_random_control.jsonl": "4baf0f6fd647223e06cd8d419f1c7b7c255b8d0c08d74b79f3b90fd4ac3edaee",

@@ -36,7 +36,7 @@ Các cấu hình là những nhánh khác nhau. Xem [bảng cấu hình cha](../
 
 ![Thang bậc](figures/01_experiment_tree.png)
 
-### Nhánh đối chứng và ô mục tiêu
+### Nhánh đối chứng và cấu hình mở rộng
 
 | nấc | mô tả | EA | PA_strict |
 | --- | --- | ---: | ---: |
@@ -279,7 +279,7 @@ Notebook `09` tổng hợp các nấc chính đã có thành `metrics_*.csv`, `s
 `report_*.png`.
 
 [`results/metrics.csv`](../results/metrics.csv) có 9 cấu hình chính; bốn cấu hình đối
-chứng/ô mục tiêu nằm trong `results/stages/` và các bảng phân tích riêng.
+chứng/cấu hình mở rộng nằm trong `results/stages/` và các bảng phân tích riêng.
 [`results/statistical_tests.csv`](../results/statistical_tests.csv) có 38 dòng, gồm
 EA và PA. Dựng lại cả hai bằng:
 

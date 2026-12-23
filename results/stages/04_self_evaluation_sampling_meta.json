@@ -1,6 +1,6 @@
 {
  "stage": "04_self_evaluation_sampling",
- "label": "Mục tiêu — self-eval + K mẫu + ví dụ truy hồi",
+ "label": "Mở rộng — self-eval + K mẫu + ví dụ truy hồi",
  "stamp": "20260922_1040",
  "n": 497,
  "metrics": {

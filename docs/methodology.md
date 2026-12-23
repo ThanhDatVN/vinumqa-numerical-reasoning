@@ -189,7 +189,7 @@ Each main effect averages the two pairs differing only in that factor, with
 paired bootstrap confidence intervals. E+A reuses a playbook learned with
 self-evaluation; separate playbooks were not learned for each matrix cell.
 
-A separate target run evaluates the selected matrix configuration with K=5,
+A separate extended run evaluates the selected matrix configuration with K=5,
 temperature 0.7, retrieved examples and repair. Distinct output IDs prevent
 these results from overwriting the fixed-generation matrix.
 

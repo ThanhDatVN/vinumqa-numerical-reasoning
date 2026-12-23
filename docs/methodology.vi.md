@@ -200,7 +200,7 @@ tin cậy bootstrap lấy mẫu lại theo mẫu.
 Ô E+A dùng lại playbook được học trong điều kiện có tự đánh giá. Đây là một giới hạn
 của phép tách yếu tố: chưa học playbook riêng cho từng ô của ma trận.
 
-Ngoài ma trận còn một **ô mục tiêu**: ô ma trận tốt nhất chạy lại ở cấu hình tốt nhất
+Ngoài ma trận còn một **cấu hình mở rộng**: ô tự đánh giá được chạy lại với lấy mẫu
 (K=5, nhiệt độ 0,7, ví dụ truy hồi, sửa-khi-lỗi). Hai nhóm ghi ra tên nấc khác nhau nên
 không đè lên nhau.
 

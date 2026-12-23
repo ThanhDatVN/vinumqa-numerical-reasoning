@@ -535,13 +535,13 @@ def _kiem_ma_tran_06(ra):
         m["minutes"] = 20.0
         RESULTS[c] = (rows, m, _r[-1])
 
-    # Hai ô MỤC TIÊU (hậu tố *). Không có chúng thì nhánh xuất CSV/JSON dành riêng cho
-    # ô mục tiêu không bao giờ được chạy — mà đó đúng là hai ô trả lời mục tiêu 70/70.
-    for c in [x for x in ("E+A", "F+A") if x in NICE]:
+    # Thêm cấu hình mở rộng thực tế để kiểm tra cả bảng kết quả và nhánh xuất CSV/JSON.
+    for c in [x for x in ("E+S",) if x in NICE]:
         rows = o_ma_tran(0.78)
         m = pipeline.summarize(rows, NICE[c] + " (tốt nhất)")
         m["minutes"] = 80.0
-        RESULTS[c + "*"] = (rows, m, f"06_comb_{c.replace('+', '_')}_moi")
+        stage = next(st for name, _f, _s, _a, st in MATRIX if name == c)
+        RESULTS[c + "*"] = (rows, m, stage + "_sampling")
 
     ns = {"__name__": "__main__", "MATRIX": MATRIX, "NICE": NICE, "RESULTS": RESULTS,
           "test_all": test, "stats": stats, "pipeline": pipeline, "dsl": dsl,
